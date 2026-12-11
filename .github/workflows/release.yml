@@ -1,0 +1,41 @@
+name: Release
+
+# Pushing a tag vX.Y.Z publishes the installable plugin: perysee.zip (a perysee/ folder without the development files)
+# and its SHA-256, on a GitHub release. The tag must match the version of perysee.php and the stable tag of readme.txt.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: The tag matches the plugin version
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "The tag must look like v1.2.3."; exit 1; }
+          header=$(grep -oE '^ \* Version: +[^ ]+' perysee.php | awk '{print $NF}')
+          stable=$(grep -oE '^Stable tag: +[^ ]+' readme.txt | awk '{print $NF}')
+          test "$header" = "${TAG#v}" || { echo "Tag says ${TAG#v} but perysee.php says $header."; exit 1; }
+          test "$stable" = "${TAG#v}" || { echo "Tag says ${TAG#v} but readme.txt says $stable."; exit 1; }
+      - name: Package the plugin
+        run: |
+          bash bin/package.sh
+          unzip -l perysee.zip | grep -q ' perysee/perysee.php'
+          sha256sum perysee.zip > SHA256SUMS
+      - name: Publish the release
+        run: |
+          gh release create "$TAG" --title "Perysee for WordPress ${TAG#v}" --verify-tag \
+            --notes "Install perysee.zip from Plugins > Add New > Upload Plugin. Check it against SHA256SUMS." \
+            perysee.zip SHA256SUMS
