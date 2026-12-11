@@ -1,0 +1,44 @@
+# A test shop: WordPress, WooCommerce and this plugin, on http://localhost:8081 only (no public address).
+#   podman compose up -d && podman compose run --rm cli bash /plugin/bin/setup-bench.sh
+# Docker works the same way (docker compose). With wp-env instead: npx @wordpress/env start (.wp-env.json).
+name: perysee-wp
+services:
+  db:
+    image: docker.io/library/mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+  wordpress:
+    image: docker.io/library/wordpress:6-php8.3-apache
+    depends_on: [db]
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - .:/var/www/html/wp-content/plugins/perysee:ro,z
+  cli:
+    image: docker.io/library/wordpress:cli-php8.3
+    depends_on: [wordpress]
+    user: "33:33"
+    profiles: [tools]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp:/var/www/html
+      - .:/var/www/html/wp-content/plugins/perysee:ro,z
+      - .:/plugin:ro,z
+volumes:
+  db:
+  wp:
