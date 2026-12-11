@@ -11,7 +11,7 @@ The WordPress plugin of [Perysee](https://perysee.com), privacy-friendly web ana
 
 ## Installation
 
-1. Upload the plugin and activate it.
+1. Download `perysee.zip` from the [latest release](https://github.com/Perysee/wordpress/releases/latest), then Plugins > Add New > Upload Plugin, and activate it.
 2. Settings > Perysee: the address of Perysee and the site identifier (the `data-site` value of the snippet).
 3. Save, then **Check the connection**. The tracker is added once Perysee has answered; the settings of the site
    are read again every day.
@@ -38,6 +38,10 @@ The `id` of a purchase is an HMAC of the order number with a secret of the site 
 counts once, and nobody can guess the code of a future order to block it. No name, e-mail address, postal address
 nor order number leaves the shop. An order of several products is classed under its main line. Amounts are sent in
 the currency of the shop: the settings page warns when it differs from the currency of the site in Perysee.
+
+## Release
+
+Push a tag `vX.Y.Z` matching the `Version` of `perysee.php` and the `Stable tag` of `readme.txt`: the release workflow builds `perysee.zip` (`bin/package.sh`) and publishes it with its SHA-256.
 
 ## Development
 
