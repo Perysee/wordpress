@@ -1,0 +1,166 @@
+<?php
+/**
+ * The settings of the plugin, under Settings > Perysee.
+ *
+ * @package Perysee
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+final class Perysee_Settings {
+
+	const OPTION = 'perysee_settings';
+
+	const DEFAULTS = array(
+		'instance_url'   => '',
+		'site_id'        => '',
+		'excluded_roles' => array( 'administrator', 'editor' ),
+		'sales'          => true,
+		'add_to_cart'    => true,
+		'begin_checkout' => true,
+	);
+
+	/** @return array The settings, with the defaults for what was never saved. */
+	public static function all() {
+		$saved = get_option( self::OPTION, array() );
+
+		return array_merge( self::DEFAULTS, is_array( $saved ) ? $saved : array() );
+	}
+
+	public static function get( $key ) {
+		$all = self::all();
+
+		return isset( $all[ $key ] ) ? $all[ $key ] : null;
+	}
+
+	/**
+	 * Cleans what the form sent: the address of the instance (https, or http on a local machine), the public
+	 * identifier of the site (a UUID), existing roles, and the WooCommerce options.
+	 */
+	public static function sanitize( $input ) {
+		$input = is_array( $input ) ? $input : array();
+		$clean = self::all();
+		$url = isset( $input['instance_url'] ) ? esc_url_raw( trim( (string) $input['instance_url'] ), array( 'https', 'http' ) ) : '';
+		$clean['instance_url'] = self::instance_url( $url );
+		$site = isset( $input['site_id'] ) ? strtolower( trim( (string) $input['site_id'] ) ) : '';
+		$clean['site_id'] = preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $site ) ? $site : '';
+		$roles = array_keys( wp_roles()->get_names() );
+		$clean['excluded_roles'] = array_values( array_intersect( isset( $input['excluded_roles'] ) && is_array( $input['excluded_roles'] ) ? array_map( 'strval', $input['excluded_roles'] ) : array(), $roles ) );
+		foreach ( array( 'sales', 'add_to_cart', 'begin_checkout' ) as $flag ) {
+			$clean[ $flag ] = ! empty( $input[ $flag ] );
+		}
+		if ( '' !== $site && '' === $clean['site_id'] ) {
+			add_settings_error( self::OPTION, 'site_id', __( 'The site identifier is the UUID shown in Perysee, under the tracking snippet (data-site).', 'perysee' ) );
+		}
+		if ( isset( $input['instance_url'] ) && '' !== trim( (string) $input['instance_url'] ) && '' === $clean['instance_url'] ) {
+			add_settings_error( self::OPTION, 'instance_url', __( 'The address of Perysee must start with https://.', 'perysee' ) );
+		}
+		// What the instance returned belongs to the previous address or site.
+		$before = self::all();
+		if ( $before['instance_url'] !== $clean['instance_url'] || $before['site_id'] !== $clean['site_id'] ) {
+			Perysee_Connection::forget();
+		}
+
+		return $clean;
+	}
+
+	/** The address of the instance without path, query nor trailing slash; https unless the host is local. */
+	public static function instance_url( $url ) {
+		$parts = wp_parse_url( $url );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || empty( $parts['scheme'] ) ) {
+			return '';
+		}
+		$scheme = strtolower( $parts['scheme'] );
+		$local = in_array( strtolower( $parts['host'] ), array( 'localhost', '127.0.0.1', '[::1]' ), true ) || '.test' === substr( strtolower( $parts['host'] ), -5 );
+		if ( 'https' !== $scheme && ! ( 'http' === $scheme && $local ) ) {
+			return '';
+		}
+		$path = isset( $parts['path'] ) ? rtrim( $parts['path'], '/' ) : '';
+
+		return $scheme . '://' . strtolower( $parts['host'] ) . ( isset( $parts['port'] ) ? ':' . (int) $parts['port'] : '' ) . $path;
+	}
+
+	public static function page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$settings = self::all();
+		$connection = Perysee_Connection::cached();
+		$status = isset( $_GET['perysee-check'] ) ? sanitize_key( wp_unslash( $_GET['perysee-check'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$roles = wp_roles()->get_names();
+		$woocommerce = class_exists( 'WooCommerce' );
+		?>
+		<div class="wrap">
+			<h1>Perysee</h1>
+			<?php settings_errors( self::OPTION ); ?>
+			<?php self::notice( $status, $connection ); ?>
+			<?php if ( $woocommerce && $connection && ! empty( $connection['currency'] ) && function_exists( 'get_woocommerce_currency' ) && strtoupper( get_woocommerce_currency() ) !== strtoupper( $connection['currency'] ) ) : ?>
+				<div class="notice notice-warning"><p>
+					<?php
+					/* translators: 1: currency of the shop, 2: currency of the site in Perysee. */
+					printf( esc_html__( 'The shop sells in %1$s, but the site counts amounts in %2$s in Perysee. Sales are sent as they are, without conversion: set the same currency in the settings of the site in Perysee.', 'perysee' ), esc_html( get_woocommerce_currency() ), esc_html( $connection['currency'] ) );
+					?>
+				</p></div>
+			<?php endif; ?>
+			<form method="post" action="options.php">
+				<?php settings_fields( 'perysee' ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="perysee-instance"><?php esc_html_e( 'Address of Perysee', 'perysee' ); ?></label></th>
+						<td><input id="perysee-instance" class="regular-text" type="url" name="<?php echo esc_attr( self::OPTION ); ?>[instance_url]" value="<?php echo esc_attr( $settings['instance_url'] ); ?>" placeholder="https://analytics.example.com" required>
+						<p class="description"><?php esc_html_e( 'The address you open Perysee at.', 'perysee' ); ?></p></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="perysee-site"><?php esc_html_e( 'Site identifier', 'perysee' ); ?></label></th>
+						<td><input id="perysee-site" class="regular-text code" type="text" name="<?php echo esc_attr( self::OPTION ); ?>[site_id]" value="<?php echo esc_attr( $settings['site_id'] ); ?>" placeholder="0b0b0b0b-…" required>
+						<p class="description"><?php esc_html_e( 'In Perysee: the site, then Settings > Tracking, the data-site value of the snippet.', 'perysee' ); ?></p></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Not counted', 'perysee' ); ?></th>
+						<td><fieldset>
+							<?php foreach ( $roles as $role => $label ) : ?>
+								<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[excluded_roles][]" value="<?php echo esc_attr( $role ); ?>" <?php checked( in_array( $role, $settings['excluded_roles'], true ) ); ?>> <?php echo esc_html( translate_user_role( $label ) ); ?></label><br>
+							<?php endforeach; ?>
+							<p class="description"><?php esc_html_e( 'Signed-in people with these roles get no tracker: their visits are not counted.', 'perysee' ); ?></p>
+						</fieldset></td>
+					</tr>
+					<?php if ( $woocommerce ) : ?>
+					<tr>
+						<th scope="row">WooCommerce</th>
+						<td><fieldset>
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[sales]" value="1" <?php checked( $settings['sales'] ); ?>> <?php esc_html_e( 'Sales: a purchase event with the amount on the order confirmation page', 'perysee' ); ?></label><br>
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[add_to_cart]" value="1" <?php checked( $settings['add_to_cart'] ); ?>> <?php esc_html_e( 'Products added to the cart (add_to_cart)', 'perysee' ); ?></label><br>
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[begin_checkout]" value="1" <?php checked( $settings['begin_checkout'] ); ?>> <?php esc_html_e( 'Checkout started (begin_checkout)', 'perysee' ); ?></label>
+							<p class="description"><?php esc_html_e( 'No name, e-mail address nor order number leaves the shop: the order is sent as an unguessable code, so a reloaded confirmation page counts once.', 'perysee' ); ?></p>
+						</fieldset></td>
+					</tr>
+					<?php endif; ?>
+				</table>
+				<?php submit_button(); ?>
+			</form>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="perysee_check">
+				<?php wp_nonce_field( 'perysee_check' ); ?>
+				<?php submit_button( __( 'Check the connection', 'perysee' ), 'secondary', 'submit', false ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	private static function notice( $status, $connection ) {
+		$messages = array(
+			'ok'          => array( 'success', __( 'Connected: the tracker is on every page of the site.', 'perysee' ) ),
+			'unknown'     => array( 'error', __( 'Perysee does not know this site identifier. Copy it again from the tracking snippet.', 'perysee' ) ),
+			'unreachable' => array( 'error', __( 'Perysee could not be reached at this address. Check it, and that this server can reach it.', 'perysee' ) ),
+			'invalid'     => array( 'error', __( 'Perysee answered something unexpected. Check the address.', 'perysee' ) ),
+			'incomplete'  => array( 'warning', __( 'Give the address of Perysee and the site identifier, then save.', 'perysee' ) ),
+		);
+		if ( isset( $messages[ $status ] ) ) {
+			printf( '<div class="notice notice-%1$s"><p>%2$s</p></div>', esc_attr( $messages[ $status ][0] ), esc_html( $messages[ $status ][1] ) );
+		} elseif ( ! $connection ) {
+			printf( '<div class="notice notice-info"><p>%s</p></div>', esc_html__( 'Save the settings, then check the connection: the tracker is added once Perysee has answered.', 'perysee' ) );
+		}
+	}
+}
