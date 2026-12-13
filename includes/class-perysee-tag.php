@@ -18,29 +18,49 @@ final class Perysee_Tag {
 	const PROPERTY_KEY = '/^[a-z][a-z0-9_]{0,31}$/';
 
 	/**
-	 * The tracker tag, from what the integration endpoint of the instance returned.
+	 * The tracker to enqueue, from what the integration endpoint of the instance returned: its address and the
+	 * attributes of its tag (the tracker reads its settings from them).
 	 *
 	 * @param array  $integration {script: string, attributes: array<string, string>}.
 	 * @param string $instance_url The address of the instance in the settings: the script must live there.
-	 * @return string Empty when the integration is missing or does not belong to the instance.
+	 * @return array|null {src: string, attributes: array<string, string>}, null when the integration is missing or
+	 *                    does not belong to the instance.
 	 */
-	public static function script( array $integration, $instance_url ) {
+	public static function tracker( array $integration, $instance_url ) {
 		$script = isset( $integration['script'] ) && is_string( $integration['script'] ) ? $integration['script'] : '';
 		if ( '' === $script || ! self::same_origin( $script, $instance_url ) ) {
-			return '';
+			return null;
 		}
-		$html = '<script defer crossorigin="anonymous" referrerpolicy="no-referrer" src="' . esc_url( $script ) . '"';
-		$attributes = isset( $integration['attributes'] ) && is_array( $integration['attributes'] ) ? $integration['attributes'] : array();
-		$attributes['data-platform'] = 'wordpress';
-		$attributes['data-plugin-version'] = PERYSEE_VERSION;
-		foreach ( $attributes as $name => $value ) {
+		$attributes = array(
+			'crossorigin'    => 'anonymous',
+			'referrerpolicy' => 'no-referrer',
+		);
+		$given = isset( $integration['attributes'] ) && is_array( $integration['attributes'] ) ? $integration['attributes'] : array();
+		$given['data-platform'] = 'wordpress';
+		$given['data-plugin-version'] = PERYSEE_VERSION;
+		foreach ( $given as $name => $value ) {
 			if ( ! is_string( $name ) || ! preg_match( '/^data-[a-z][a-z-]{0,40}$/', $name ) || ! is_scalar( $value ) ) {
 				continue;
 			}
-			$html .= ' ' . $name . '="' . esc_attr( (string) $value ) . '"';
+			$attributes[ $name ] = (string) $value;
 		}
 
-		return $html . '></script>';
+		return array( 'src' => $script, 'attributes' => $attributes );
+	}
+
+	/**
+	 * Adds the attributes to the tag WordPress printed for the enqueued tracker (script_loader_tag), escaped.
+	 *
+	 * @param string $tag        The script element of WordPress.
+	 * @param array  $attributes From tracker().
+	 */
+	public static function with_attributes( $tag, array $attributes ) {
+		$html = '';
+		foreach ( $attributes as $name => $value ) {
+			$html .= ' ' . $name . '="' . esc_attr( $value ) . '"';
+		}
+
+		return (string) preg_replace( '/^\s*<script\b/', '<script' . $html, (string) $tag, 1 );
 	}
 
 	/** The marker the tracker reads to send a "not found" event (data-not-found="auto"). */
@@ -88,7 +108,8 @@ final class Perysee_Tag {
 	}
 
 	/**
-	 * The queued events, pushed to the tracker's queue: it works before and after the deferred script has run.
+	 * The queued events, pushed to the tracker's queue: it works before and after the deferred script has run. Inline
+	 * JavaScript for wp_add_inline_script(), which writes the script element.
 	 *
 	 * @param array $events List of [name, args] from event().
 	 */
@@ -102,7 +123,7 @@ final class Perysee_Tag {
 			$lines[] = 'q.push(["track",' . self::json( $event[0] ) . ',' . self::json( $args ) . ']);';
 		}
 
-		return '<script>(function(){var q=window.lueur=window.lueur||[];' . implode( '', $lines ) . '})();</script>';
+		return '(function(){var q=window.lueur=window.lueur||[];' . implode( '', $lines ) . '})();';
 	}
 
 	/** JSON that cannot close the script element nor start an HTML comment. */

@@ -5,7 +5,7 @@
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
-define( 'PERYSEE_VERSION', '0.1.0' );
+define( 'PERYSEE_VERSION', '0.1.1' );
 
 function esc_attr( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );

@@ -11,13 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Perysee_Plugin {
 
+	const TRACKER = 'perysee-tracker';
+
 	public static function boot() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_action( 'admin_post_perysee_check', array( 'Perysee_Connection', 'check' ) );
 		add_action( Perysee_Connection::CRON, array( 'Perysee_Connection', 'refresh' ) );
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 1 );
-		add_action( 'wp_footer', array( __CLASS__, 'footer' ), 100 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_filter( 'script_loader_tag', array( __CLASS__, 'tracker_tag' ), 10, 2 );
+		// Before wp_print_footer_scripts (20), so the events are printed with the footer scripts.
+		add_action( 'wp_footer', array( __CLASS__, 'footer' ), 5 );
 		add_filter( 'plugin_action_links_' . plugin_basename( PERYSEE_FILE ), array( __CLASS__, 'links' ) );
 		register_activation_hook( PERYSEE_FILE, array( __CLASS__, 'activate' ) );
 		register_deactivation_hook( PERYSEE_FILE, array( __CLASS__, 'deactivate' ) );
@@ -61,13 +66,32 @@ final class Perysee_Plugin {
 	}
 
 	public static function head() {
+		if ( self::tracking() && is_404() ) {
+			echo Perysee_Tag::not_found() . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant markup.
+		}
+	}
+
+	/** The tracker, from the instance (a third-party script the site owner set up), in the head and deferred. */
+	public static function enqueue() {
 		if ( ! self::tracking() ) {
 			return;
 		}
-		if ( is_404() ) {
-			echo Perysee_Tag::not_found() . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- constant markup.
+		$tracker = self::tracker();
+		if ( null === $tracker ) {
+			return;
 		}
-		echo Perysee_Tag::script( Perysee_Connection::cached(), (string) Perysee_Settings::get( 'instance_url' ) ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by Perysee_Tag.
+		// No version: the instance serves the tracker and sets its cache.
+		wp_enqueue_script( self::TRACKER, $tracker['src'], array(), null, array( 'strategy' => 'defer', 'in_footer' => false ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- served by the instance, which versions it.
+	}
+
+	/** The attributes the tracker reads its settings from (site, mode, consent…), on its tag. */
+	public static function tracker_tag( $tag, $handle ) {
+		if ( self::TRACKER !== $handle ) {
+			return $tag;
+		}
+		$tracker = self::tracker();
+
+		return null === $tracker ? $tag : Perysee_Tag::with_attributes( $tag, $tracker['attributes'] );
 	}
 
 	public static function footer() {
@@ -76,7 +100,17 @@ final class Perysee_Plugin {
 
 			return;
 		}
-		echo Perysee_Tag::queue( Perysee_Queue::take() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with HTML characters escaped.
+		$js = Perysee_Tag::queue( Perysee_Queue::take() );
+		if ( '' === $js ) {
+			return;
+		}
+		wp_register_script( 'perysee-events', false, array(), PERYSEE_VERSION, true );
+		wp_enqueue_script( 'perysee-events' );
+		wp_add_inline_script( 'perysee-events', $js );
+	}
+
+	private static function tracker() {
+		return Perysee_Tag::tracker( (array) Perysee_Connection::cached(), (string) Perysee_Settings::get( 'instance_url' ) );
 	}
 
 	public static function links( $links ) {
