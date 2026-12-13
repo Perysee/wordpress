@@ -70,7 +70,7 @@ final class Perysee_WooCommerce {
 		if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
 			if ( $settings['sales'] ) {
 				$order = wc_get_order( absint( get_query_var( 'order-received' ) ) );
-				$key = isset( $_GET['key'] ) ? wc_clean( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the order key is the proof.
+				$key = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the order key is the proof.
 				if ( $order && '' !== $key && hash_equals( (string) $order->get_order_key(), (string) $key ) ) {
 					self::queue_purchase( $order );
 				}

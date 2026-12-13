@@ -14,27 +14,49 @@ final class TagTest extends TestCase {
 	}
 
 	public function test_the_tracker_carries_the_attributes_of_the_instance_and_the_platform() {
-		$html = Perysee_Tag::script( $this->integration( array( 'data-not-found' => 'auto' ) ), self::INSTANCE );
+		$tracker = Perysee_Tag::tracker( $this->integration( array( 'data-not-found' => 'auto' ) ), self::INSTANCE );
 
+		$this->assertSame( 'https://analytics.example.com/lueur.js', $tracker['src'] );
 		$this->assertSame(
-			'<script defer crossorigin="anonymous" referrerpolicy="no-referrer" src="https://analytics.example.com/lueur.js" data-not-found="auto" data-site="0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b" data-mode="sessions" data-consent-required="false" data-platform="wordpress" data-plugin-version="0.1.0"></script>',
-			$html
+			array(
+				'crossorigin'         => 'anonymous',
+				'referrerpolicy'      => 'no-referrer',
+				'data-not-found'      => 'auto',
+				'data-site'           => '0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b',
+				'data-mode'           => 'sessions',
+				'data-consent-required' => 'false',
+				'data-platform'       => 'wordpress',
+				'data-plugin-version' => '0.1.1',
+			),
+			$tracker['attributes']
 		);
 	}
 
+	public function test_the_attributes_go_into_the_tag_wordpress_prints() {
+		$tag = "<script src=\"https://analytics.example.com/lueur.js\" id=\"perysee-tracker-js\" defer data-wp-strategy=\"defer\"></script>\n";
+		$tracker = Perysee_Tag::tracker( $this->integration(), self::INSTANCE );
+
+		$html = Perysee_Tag::with_attributes( $tag, $tracker['attributes'] );
+
+		$this->assertStringStartsWith( '<script crossorigin="anonymous" referrerpolicy="no-referrer" data-site="0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b"', $html );
+		$this->assertStringContainsString( 'src="https://analytics.example.com/lueur.js" id="perysee-tracker-js" defer', $html );
+		$this->assertSame( 1, substr_count( $html, '<script' ) );
+	}
+
 	public function test_an_attribute_cannot_break_out_of_the_tag() {
-		$html = Perysee_Tag::script( $this->integration( array( 'data-exclude-paths' => '/a"><script>alert(1)</script>', 'onload' => 'alert(1)', 'data-x" onload="y' => '1' ) ), self::INSTANCE );
+		$tracker = Perysee_Tag::tracker( $this->integration( array( 'data-exclude-paths' => '/a"><script>alert(1)</script>', 'onload' => 'alert(1)', 'data-x" onload="y' => '1' ) ), self::INSTANCE );
+		$html = Perysee_Tag::with_attributes( '<script src="x"></script>', $tracker['attributes'] );
 
 		$this->assertStringContainsString( 'data-exclude-paths="/a&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"', $html );
 		$this->assertStringNotContainsString( 'onload', $html );
 		$this->assertSame( 1, substr_count( $html, '<script' ) );
 	}
 
-	public function test_a_script_from_another_origin_is_never_written() {
+	public function test_a_script_from_another_origin_is_never_loaded() {
 		foreach ( array( 'https://evil.example/lueur.js', 'http://analytics.example.com/lueur.js', 'https://analytics.example.com:8443/lueur.js', 'javascript:alert(1)', '' ) as $script ) {
-			$this->assertSame( '', Perysee_Tag::script( array( 'script' => $script, 'attributes' => array() ), self::INSTANCE ), $script );
+			$this->assertNull( Perysee_Tag::tracker( array( 'script' => $script, 'attributes' => array() ), self::INSTANCE ), $script );
 		}
-		$this->assertSame( '', Perysee_Tag::script( array(), self::INSTANCE ) );
+		$this->assertNull( Perysee_Tag::tracker( array(), self::INSTANCE ) );
 	}
 
 	public function test_events_keep_what_the_tracker_keeps() {
@@ -56,11 +78,13 @@ final class TagTest extends TestCase {
 	}
 
 	public function test_the_queue_is_safe_inside_a_script_element() {
-		$html = Perysee_Tag::queue( array( Perysee_Tag::event( 'purchase', array( 'props' => array( 'product' => '</script><script>alert("x")</script>' ) ) ) ) );
+		$js = Perysee_Tag::queue( array( Perysee_Tag::event( 'purchase', array( 'props' => array( 'product' => '</script><script>alert("x")</script>' ) ) ) ) );
 
-		$this->assertSame( 1, substr_count( $html, '</script>' ) );
-		$this->assertStringContainsString( 'window.lueur=window.lueur||[]', $html );
-		$this->assertStringContainsString( '\u003C/script\u003E', $html );
+		// Inline JavaScript for wp_add_inline_script(): WordPress writes the script element around it.
+		$this->assertStringNotContainsString( '<script', $js );
+		$this->assertStringNotContainsString( '</script', $js );
+		$this->assertStringContainsString( 'window.lueur=window.lueur||[]', $js );
+		$this->assertStringContainsString( '\u003C/script\u003E', $js );
 		$this->assertSame( '', Perysee_Tag::queue( array() ) );
 		// An event without arguments is sent with an empty object, as lueur.track expects.
 		$this->assertStringContainsString( 'q.push(["track","signup",{}]);', Perysee_Tag::queue( array( Perysee_Tag::event( 'signup' ) ) ) );

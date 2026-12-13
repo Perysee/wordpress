@@ -1,10 +1,10 @@
 === Perysee ===
 Contributors: perysee
 Tags: analytics, privacy, statistics, woocommerce, gdpr
-Requires at least: 6.2
-Tested up to: 7.0
+Requires at least: 6.3
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,10 @@ tracker, which sends anonymous statistics to it. Perysee is self-hosted or provi
 privacy policy is theirs.
 
 == Changelog ==
+
+= 0.1.1 =
+* The tracker and the events are added with wp_enqueue_script() and wp_add_inline_script().
+* Tested up to WordPress 7.2; needs WordPress 6.3 or later (deferred scripts).
 
 = 0.1.0 =
 * First version.

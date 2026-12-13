@@ -67,7 +67,7 @@ final class Perysee_Connection {
 			'mode'       => isset( $data['mode'] ) && is_string( $data['mode'] ) ? $data['mode'] : null,
 			'checked_at' => time(),
 		);
-		if ( '' === Perysee_Tag::script( $integration, $settings['instance_url'] ) ) {
+		if ( null === Perysee_Tag::tracker( $integration, $settings['instance_url'] ) ) {
 			return 'invalid';
 		}
 		update_option( self::OPTION, $integration, true );
