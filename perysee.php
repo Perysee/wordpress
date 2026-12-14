@@ -25,6 +25,7 @@ require_once __DIR__ . '/includes/class-perysee-tag.php';
 require_once __DIR__ . '/includes/class-perysee-queue.php';
 require_once __DIR__ . '/includes/class-perysee-settings.php';
 require_once __DIR__ . '/includes/class-perysee-connection.php';
+require_once __DIR__ . '/includes/class-perysee-consent.php';
 require_once __DIR__ . '/includes/class-perysee-plugin.php';
 require_once __DIR__ . '/includes/class-perysee-woocommerce.php';
 require_once __DIR__ . '/includes/functions.php';

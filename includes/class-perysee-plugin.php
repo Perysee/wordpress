@@ -28,6 +28,7 @@ final class Perysee_Plugin {
 		register_deactivation_hook( PERYSEE_FILE, array( __CLASS__, 'deactivate' ) );
 		add_action( 'before_woocommerce_init', array( __CLASS__, 'declare_woocommerce' ) );
 		add_action( 'plugins_loaded', array( 'Perysee_WooCommerce', 'boot' ) );
+		Perysee_Consent::boot();
 	}
 
 	public static function menu() {
