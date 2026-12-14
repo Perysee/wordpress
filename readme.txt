@@ -25,8 +25,9 @@ plugin reads the settings of the site from Perysee and adds the tracker to every
 
 The plugin connects to the Perysee instance you configure: the settings page and a daily task read the settings of
 the site from it (and report the version of the plugin and whether WooCommerce is active), and the pages load its
-tracker, which sends anonymous statistics to it. Perysee is self-hosted or provided by your analytics provider; its
-privacy policy is theirs.
+tracker, which sends page views and events to it: a path, the referring host and a device category, with no raw IP
+address or User-Agent stored. Perysee is self-hosted or provided by your analytics provider; its privacy policy is
+theirs.
 
 == Changelog ==
 
