@@ -1,0 +1,320 @@
+# Copyright (C) 2026 Perysee
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-14T23:44:30+00:00\n"
+"Project-Id-Version: Perysee 0.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/perysee\n"
+"X-Domain: perysee\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#. Author of the plugin
+#: perysee.php:3
+#: perysee.php:9
+msgid "Perysee"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: perysee.php:4
+msgid "https://perysee.com"
+msgstr ""
+
+#. Description of the plugin
+#: perysee.php:5
+msgid "Privacy-friendly analytics with Perysee: the tracker on every page, 404 pages, excluded roles, and WooCommerce sales."
+msgstr ""
+
+#: includes/class-perysee-connection.php:81
+msgid "You cannot change the settings of Perysee."
+msgstr ""
+
+#: includes/class-perysee-consent.php:75
+msgid "Audience statistics"
+msgstr ""
+
+#: includes/class-perysee-consent.php:76
+msgid "With your consent, we measure the visits of this site to improve it. The statistics stay with us and are never shared nor used for advertising. You can change your choice at any time."
+msgstr ""
+
+#: includes/class-perysee-consent.php:77
+msgid "Accept"
+msgstr ""
+
+#: includes/class-perysee-consent.php:78
+msgid "Decline"
+msgstr ""
+
+#: includes/class-perysee-consent.php:79
+msgid "Privacy policy"
+msgstr ""
+
+#: includes/class-perysee-consent.php:161
+msgid "Manage my consent"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:97
+msgid "Perysee: visits"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:152
+msgid "Perysee refused the API token. Create a token with the Overview scope for this site in Perysee (API access) and save it in Settings > Perysee."
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:153
+msgid "Too many requests to Perysee for now. The figures come back in a few minutes."
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:154
+msgid "Perysee could not be reached. The figures come back once it answers."
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:155
+msgid "Perysee answered something unexpected. Check the address in Settings > Perysee."
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:163
+msgid "Pageviews"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:164
+msgid "Sessions"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:165
+msgid "Events"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:172
+msgid "Today"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:173
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:198
+msgid "Changes compare with the previous period of the same length. Updated every 15 minutes."
+msgstr ""
+
+#: includes/class-perysee-dashboard.php:199
+msgid "Open Perysee"
+msgstr ""
+
+#: includes/class-perysee-plugin.php:125
+msgid "Settings"
+msgstr ""
+
+#: includes/class-perysee-settings.php:57
+msgid "A colour is written as #rrggbb, for example #1d4ed8. The default colour is used instead."
+msgstr ""
+
+#: includes/class-perysee-settings.php:61
+msgid "The site identifier is the UUID shown in Perysee, under the tracking snippet (data-site)."
+msgstr ""
+
+#: includes/class-perysee-settings.php:64
+msgid "The address of Perysee must start with https://."
+msgstr ""
+
+#: includes/class-perysee-settings.php:94
+msgid "This does not look like a Perysee API token: copy it again from Perysee (API access)."
+msgstr ""
+
+#. translators: 1: currency of the shop, 2: currency of the site in Perysee.
+#: includes/class-perysee-settings.php:136
+#, php-format
+msgid "The shop sells in %1$s, but the site counts amounts in %2$s in Perysee. Sales are sent as they are, without conversion: set the same currency in the settings of the site in Perysee."
+msgstr ""
+
+#: includes/class-perysee-settings.php:144
+msgid "Address of Perysee"
+msgstr ""
+
+#: includes/class-perysee-settings.php:146
+msgid "The address you open Perysee at."
+msgstr ""
+
+#: includes/class-perysee-settings.php:149
+msgid "Site identifier"
+msgstr ""
+
+#: includes/class-perysee-settings.php:151
+msgid "In Perysee: the site, then Settings > Tracking, the data-site value of the snippet."
+msgstr ""
+
+#: includes/class-perysee-settings.php:154
+msgid "Not counted"
+msgstr ""
+
+#: includes/class-perysee-settings.php:159
+msgid "Signed-in people with these roles get no tracker: their visits are not counted."
+msgstr ""
+
+#: includes/class-perysee-settings.php:163
+msgid "Dashboard widget"
+msgstr ""
+
+#: includes/class-perysee-settings.php:165
+msgid "Token saved: leave empty to keep it"
+msgstr ""
+
+#: includes/class-perysee-settings.php:167
+msgid "Remove the token"
+msgstr ""
+
+#: includes/class-perysee-settings.php:169
+msgid "Optional. A token of this site with the Overview scope, created in Perysee under API access, shows the visits of today and of the last 7 days on the dashboard of WordPress. It stays on this server."
+msgstr ""
+
+#: includes/class-perysee-settings.php:177
+msgid "Sales: a purchase event with the amount on the order confirmation page"
+msgstr ""
+
+#: includes/class-perysee-settings.php:178
+msgid "Products added to the cart (add_to_cart)"
+msgstr ""
+
+#: includes/class-perysee-settings.php:179
+msgid "Checkout started (begin_checkout)"
+msgstr ""
+
+#: includes/class-perysee-settings.php:180
+msgid "No name, e-mail address nor order number leaves the shop: the order is sent as an unguessable code, so a reloaded confirmation page counts once."
+msgstr ""
+
+#: includes/class-perysee-settings.php:190
+msgid "Check the connection"
+msgstr ""
+
+#: includes/class-perysee-settings.php:201
+msgid "The banner of Perysee, below"
+msgstr ""
+
+#: includes/class-perysee-settings.php:202
+msgid "Another consent tool, through the WP Consent API"
+msgstr ""
+
+#: includes/class-perysee-settings.php:203
+msgid "I handle it myself (lueur.push(['consent', true]))"
+msgstr ""
+
+#: includes/class-perysee-settings.php:206
+msgid "Bar at the bottom"
+msgstr ""
+
+#: includes/class-perysee-settings.php:207
+msgid "Box at the bottom left"
+msgstr ""
+
+#: includes/class-perysee-settings.php:208
+msgid "Box at the bottom right"
+msgstr ""
+
+#: includes/class-perysee-settings.php:212
+msgid "Title"
+msgstr ""
+
+#: includes/class-perysee-settings.php:213
+msgid "Accept button"
+msgstr ""
+
+#: includes/class-perysee-settings.php:214
+msgid "Decline button"
+msgstr ""
+
+#: includes/class-perysee-settings.php:215
+msgid "Privacy policy link"
+msgstr ""
+
+#: includes/class-perysee-settings.php:219
+msgid "Consent"
+msgstr ""
+
+#: includes/class-perysee-settings.php:222
+msgid "In Perysee, this site does not wait for consent: no banner is shown. Change the consent policy of the site in Perysee to ask for it."
+msgstr ""
+
+#: includes/class-perysee-settings.php:228
+msgid "The WP Consent API plugin is not active: install it, with a consent tool that supports it, or no visit is counted."
+msgstr ""
+
+#: includes/class-perysee-settings.php:230
+msgid "Visits are counted only once the visitor has accepted, when the site waits for consent. With the WP Consent API, the statistics category decides, once a consent tool sets the consent type."
+msgstr ""
+
+#: includes/class-perysee-settings.php:234
+msgid "Banner texts"
+msgstr ""
+
+#: includes/class-perysee-settings.php:240
+msgid "Text"
+msgstr ""
+
+#: includes/class-perysee-settings.php:242
+msgid "Leave a field empty to use the default text, translated in the language of the site. The link goes to the privacy policy page set in Settings > Privacy."
+msgstr ""
+
+#: includes/class-perysee-settings.php:246
+msgid "Banner look"
+msgstr ""
+
+#: includes/class-perysee-settings.php:248
+msgid "Position"
+msgstr ""
+
+#: includes/class-perysee-settings.php:254
+msgid "Button colour"
+msgstr ""
+
+#: includes/class-perysee-settings.php:256
+msgid "Background"
+msgstr ""
+
+#: includes/class-perysee-settings.php:258
+msgid "Corners (px)"
+msgstr ""
+
+#: includes/class-perysee-settings.php:260
+msgid "Custom CSS"
+msgstr ""
+
+#: includes/class-perysee-settings.php:263
+msgid "The banner uses the classes .perysee-consent, .perysee-consent__title, __text, __actions and __button, and CSS variables named --perysee-consent-*. For a banner of your own, copy templates/consent-banner.php of the plugin to perysee/consent-banner.php in your theme."
+msgstr ""
+
+#. translators: %s: the shortcode.
+#: includes/class-perysee-settings.php:268
+#, php-format
+msgid "Let visitors change their choice: add %s to the footer or the privacy page."
+msgstr ""
+
+#: includes/class-perysee-settings.php:278
+msgid "Connected: the tracker is on every page of the site."
+msgstr ""
+
+#: includes/class-perysee-settings.php:279
+msgid "Perysee does not know this site identifier. Copy it again from the tracking snippet."
+msgstr ""
+
+#: includes/class-perysee-settings.php:280
+msgid "Perysee could not be reached at this address. Check it, and that this server can reach it."
+msgstr ""
+
+#: includes/class-perysee-settings.php:281
+msgid "Perysee answered something unexpected. Check the address."
+msgstr ""
+
+#: includes/class-perysee-settings.php:282
+msgid "Give the address of Perysee and the site identifier, then save."
+msgstr ""
+
+#: includes/class-perysee-settings.php:287
+msgid "Save the settings, then check the connection: the tracker is added once Perysee has answered."
+msgstr ""
