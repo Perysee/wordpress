@@ -25,6 +25,13 @@ final class ConsentTest extends TestCase {
 		$this->assertFalse( Perysee_Consent::active( $this->settings( array( 'consent_mode' => 'manual' ) ), $this->integration( 'true' ) ) );
 	}
 
+	public function test_the_wp_consent_api_decides_only_in_its_mode_and_when_the_site_waits_for_consent() {
+		$this->assertTrue( Perysee_Consent::bridged( $this->settings( array( 'consent_mode' => 'wp_consent_api' ) ), $this->integration( 'true' ) ) );
+		$this->assertFalse( Perysee_Consent::bridged( $this->settings( array( 'consent_mode' => 'wp_consent_api' ) ), $this->integration( 'false' ) ) );
+		$this->assertFalse( Perysee_Consent::bridged( $this->settings(), $this->integration( 'true' ) ) );
+		$this->assertFalse( Perysee_Consent::bridged( $this->settings( array( 'consent_mode' => 'manual' ) ), $this->integration( 'true' ) ) );
+	}
+
 	public function test_the_texts_have_defaults_and_the_saved_ones_win() {
 		$texts = Perysee_Consent::texts( $this->settings( array( 'consent_title' => 'Statistiques', 'consent_accept' => '' ) ), 'https://shop.example/privacy/' );
 

@@ -83,6 +83,16 @@ test('a link reopens the banner, and a new choice replaces the old one', () => {
   assert.deepEqual(p.win.lueur, [['consent', true], ['consent', false]])
 })
 
+test('the choice also goes to the WP Consent API when the site has it', () => {
+  const p = page()
+  const calls = []
+  p.win.wp_set_consent = (category, value) => calls.push([category, value])
+  p.start()
+  p.click({ 'data-perysee-consent': 'granted' })
+  p.click({ 'data-perysee-consent': 'denied' })
+  assert.deepEqual(calls, [['statistics', 'allow'], ['statistics', 'deny']])
+})
+
 test('an unknown value and other clicks change nothing', () => {
   const p = page()
   p.start()

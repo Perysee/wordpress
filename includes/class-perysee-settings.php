@@ -187,7 +187,10 @@ final class Perysee_Settings {
 				<?php foreach ( $modes as $mode => $label ) : ?>
 					<label><input type="radio" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_mode]" value="<?php echo esc_attr( $mode ); ?>" <?php checked( $settings['consent_mode'], $mode ); ?>> <?php echo esc_html( $label ); ?></label><br>
 				<?php endforeach; ?>
-				<p class="description"><?php esc_html_e( 'Visits are counted only once the visitor has accepted, when the site waits for consent.', 'perysee' ); ?></p>
+				<?php if ( 'wp_consent_api' === $settings['consent_mode'] && ! function_exists( 'wp_has_consent' ) ) : ?>
+					<p class="description" style="color:#b32d2e"><?php esc_html_e( 'The WP Consent API plugin is not active: install it, with a consent tool that supports it, or no visit is counted.', 'perysee' ); ?></p>
+				<?php endif; ?>
+				<p class="description"><?php esc_html_e( 'Visits are counted only once the visitor has accepted, when the site waits for consent. With the WP Consent API, the statistics category decides, once a consent tool sets the consent type.', 'perysee' ); ?></p>
 			</fieldset></td>
 		</tr>
 		<tr>

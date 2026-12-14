@@ -70,6 +70,10 @@
 	function choose(value) {
 		remember(value);
 		tell(value);
+		// Other plugins that follow the WP Consent API learn the same choice for statistics.
+		if (typeof win.wp_set_consent === 'function') {
+			win.wp_set_consent('statistics', value === 'granted' ? 'allow' : 'deny');
+		}
 		close();
 	}
 
