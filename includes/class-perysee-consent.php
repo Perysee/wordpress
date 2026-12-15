@@ -38,6 +38,8 @@ final class Perysee_Consent {
 	const HANDLE = 'perysee-consent';
 
 	public static function boot() {
+		// Perysee reads the statistics category of the WP Consent API (mode wp_consent_api) and writes it (banner).
+		add_filter( 'wp_consent_api_registered_' . plugin_basename( PERYSEE_FILE ), '__return_true' );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'footer' ), 20 );
 		add_shortcode( 'perysee_consent_link', array( __CLASS__, 'shortcode' ) );
@@ -56,6 +58,11 @@ final class Perysee_Consent {
 	/** The banner of the plugin is used: the site waits for consent and the plugin is the one asking. */
 	public static function active( array $settings, $integration ) {
 		return 'banner' === ( $settings['consent_mode'] ?? 'banner' ) && self::required( $integration );
+	}
+
+	/** The consent tool of the site decides, through the WP Consent API, and the site waits for consent. */
+	public static function bridged( array $settings, $integration ) {
+		return 'wp_consent_api' === ( $settings['consent_mode'] ?? 'banner' ) && self::required( $integration );
 	}
 
 	/**
@@ -168,6 +175,11 @@ final class Perysee_Consent {
 	}
 
 	public static function enqueue() {
+		if ( Perysee_Plugin::tracking() && self::bridged( Perysee_Settings::all(), Perysee_Connection::cached() ) ) {
+			// After the API's own script when it is there; without it the tracker keeps waiting for consent.
+			$dependencies = wp_script_is( 'wp-consent-api', 'registered' ) ? array( 'wp-consent-api' ) : array();
+			wp_enqueue_script( 'perysee-consent-api', plugins_url( 'assets/consent-api.js', PERYSEE_FILE ), $dependencies, PERYSEE_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
 		if ( ! self::shown() ) {
 			return;
 		}
