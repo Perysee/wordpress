@@ -26,7 +26,7 @@ final class Perysee_Settings {
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
 
-		return array_merge( self::DEFAULTS, is_array( $saved ) ? $saved : array() );
+		return array_merge( self::DEFAULTS, Perysee_Consent::DEFAULTS, is_array( $saved ) ? $saved : array() );
 	}
 
 	public static function get( $key ) {
@@ -50,6 +50,12 @@ final class Perysee_Settings {
 		$clean['excluded_roles'] = array_values( array_intersect( isset( $input['excluded_roles'] ) && is_array( $input['excluded_roles'] ) ? array_map( 'strval', $input['excluded_roles'] ) : array(), $roles ) );
 		foreach ( array( 'sales', 'add_to_cart', 'begin_checkout' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] );
+		}
+		$clean = array_merge( $clean, Perysee_Consent::sanitize( $input, current_user_can( 'unfiltered_html' ), $clean ) );
+		foreach ( array( 'consent_accent', 'consent_background' ) as $color ) {
+			if ( isset( $input[ $color ] ) && '' !== trim( (string) $input[ $color ] ) && '' === $clean[ $color ] ) {
+				add_settings_error( self::OPTION, $color, __( 'A colour is written as #rrggbb, for example #1d4ed8. The default colour is used instead.', 'perysee' ) );
+			}
 		}
 		if ( '' !== $site && '' === $clean['site_id'] ) {
 			add_settings_error( self::OPTION, 'site_id', __( 'The site identifier is the UUID shown in Perysee, under the tracking snippet (data-site).', 'perysee' ) );
@@ -126,6 +132,7 @@ final class Perysee_Settings {
 							<p class="description"><?php esc_html_e( 'Signed-in people with these roles get no tracker: their visits are not counted.', 'perysee' ); ?></p>
 						</fieldset></td>
 					</tr>
+					<?php self::consent_rows( $settings, $connection ); ?>
 					<?php if ( $woocommerce ) : ?>
 					<tr>
 						<th scope="row">WooCommerce</th>
@@ -146,6 +153,83 @@ final class Perysee_Settings {
 				<?php submit_button( __( 'Check the connection', 'perysee' ), 'secondary', 'submit', false ); ?>
 			</form>
 		</div>
+		<?php
+	}
+
+	/** The consent part of the form: who asks the visitor, then the texts and the look of the banner of the plugin. */
+	private static function consent_rows( array $settings, $connection ) {
+		$name = esc_attr( self::OPTION );
+		$required = null === $connection || Perysee_Consent::required( $connection );
+		$modes = array(
+			'banner'         => __( 'The banner of Perysee, below', 'perysee' ),
+			'wp_consent_api' => __( 'Another consent tool, through the WP Consent API', 'perysee' ),
+			'manual'         => __( 'I handle it myself (lueur.push([\'consent\', true]))', 'perysee' ),
+		);
+		$positions = array(
+			'bar'   => __( 'Bar at the bottom', 'perysee' ),
+			'left'  => __( 'Box at the bottom left', 'perysee' ),
+			'right' => __( 'Box at the bottom right', 'perysee' ),
+		);
+		$defaults = Perysee_Consent::texts( array(), '' );
+		$text_fields = array(
+			'title'  => __( 'Title', 'perysee' ),
+			'accept' => __( 'Accept button', 'perysee' ),
+			'refuse' => __( 'Decline button', 'perysee' ),
+			'more'   => __( 'Privacy policy link', 'perysee' ),
+		);
+		?>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Consent', 'perysee' ); ?></th>
+			<td><fieldset>
+				<?php if ( ! $required ) : ?>
+					<p class="description"><?php esc_html_e( 'In Perysee, this site does not wait for consent: no banner is shown. Change the consent policy of the site in Perysee to ask for it.', 'perysee' ); ?></p>
+				<?php endif; ?>
+				<?php foreach ( $modes as $mode => $label ) : ?>
+					<label><input type="radio" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_mode]" value="<?php echo esc_attr( $mode ); ?>" <?php checked( $settings['consent_mode'], $mode ); ?>> <?php echo esc_html( $label ); ?></label><br>
+				<?php endforeach; ?>
+				<p class="description"><?php esc_html_e( 'Visits are counted only once the visitor has accepted, when the site waits for consent.', 'perysee' ); ?></p>
+			</fieldset></td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Banner texts', 'perysee' ); ?></th>
+			<td>
+				<?php foreach ( $text_fields as $key => $label ) : ?>
+					<p><label for="perysee-consent-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label><br>
+					<input id="perysee-consent-<?php echo esc_attr( $key ); ?>" class="regular-text" type="text" maxlength="120" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $settings[ 'consent_' . $key ] ); ?>" placeholder="<?php echo esc_attr( $defaults[ $key ] ); ?>"></p>
+				<?php endforeach; ?>
+				<p><label for="perysee-consent-text"><?php esc_html_e( 'Text', 'perysee' ); ?></label><br>
+				<textarea id="perysee-consent-text" class="large-text" rows="3" maxlength="1000" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_text]" placeholder="<?php echo esc_attr( $defaults['text'] ); ?>"><?php echo esc_textarea( $settings['consent_text'] ); ?></textarea></p>
+				<p class="description"><?php esc_html_e( 'Leave a field empty to use the default text, translated in the language of the site. The link goes to the privacy policy page set in Settings > Privacy.', 'perysee' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Banner look', 'perysee' ); ?></th>
+			<td>
+				<p><label for="perysee-consent-position"><?php esc_html_e( 'Position', 'perysee' ); ?></label><br>
+				<select id="perysee-consent-position" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_position]">
+					<?php foreach ( $positions as $position => $label ) : ?>
+						<option value="<?php echo esc_attr( $position ); ?>" <?php selected( $settings['consent_position'], $position ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select></p>
+				<p><label for="perysee-consent-accent"><?php esc_html_e( 'Button colour', 'perysee' ); ?></label>
+				<input id="perysee-consent-accent" class="code" style="width:7.5em" type="text" maxlength="7" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_accent]" value="<?php echo esc_attr( $settings['consent_accent'] ); ?>" placeholder="#1d4ed8">
+				<label for="perysee-consent-background"><?php esc_html_e( 'Background', 'perysee' ); ?></label>
+				<input id="perysee-consent-background" class="code" style="width:7.5em" type="text" maxlength="7" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_background]" value="<?php echo esc_attr( $settings['consent_background'] ); ?>" placeholder="#ffffff">
+				<label for="perysee-consent-radius"><?php esc_html_e( 'Corners (px)', 'perysee' ); ?></label>
+				<input id="perysee-consent-radius" class="small-text" type="number" min="0" max="24" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_radius]" value="<?php echo esc_attr( (string) $settings['consent_radius'] ); ?>" placeholder="8"></p>
+				<p><label for="perysee-consent-css"><?php esc_html_e( 'Custom CSS', 'perysee' ); ?></label><br>
+				<textarea id="perysee-consent-css" class="large-text code" rows="5" name="<?php echo $name; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>[consent_css]" placeholder=".perysee-consent { --perysee-consent-width: 360px; }" <?php disabled( ! current_user_can( 'unfiltered_html' ) ); ?>><?php echo esc_textarea( $settings['consent_css'] ); ?></textarea></p>
+				<p class="description">
+					<?php esc_html_e( 'The banner uses the classes .perysee-consent, .perysee-consent__title, __text, __actions and __button, and CSS variables named --perysee-consent-*. For a banner of your own, copy templates/consent-banner.php of the plugin to perysee/consent-banner.php in your theme.', 'perysee' ); ?>
+				</p>
+				<p class="description">
+					<?php
+					/* translators: %s: the shortcode. */
+					printf( esc_html__( 'Let visitors change their choice: add %s to the footer or the privacy page.', 'perysee' ), '<code>[perysee_consent_link]</code>' );
+					?>
+				</p>
+			</td>
+		</tr>
 		<?php
 	}
 

@@ -33,6 +33,35 @@ function wp_strip_all_tags( $text ) {
 	return trim( strip_tags( (string) $text ) );
 }
 
+function __( $text, $domain = 'default' ) {
+	return $text;
+}
+
+function esc_html( $text ) {
+	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
+}
+
+function esc_html__( $text, $domain = 'default' ) {
+	return esc_html( $text );
+}
+
+function apply_filters( $hook, $value ) {
+	return $value;
+}
+
+function sanitize_text_field( $text ) {
+	return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $text ) ) );
+}
+
+function sanitize_textarea_field( $text ) {
+	return trim( strip_tags( (string) $text ) );
+}
+
+function sanitize_hex_color( $color ) {
+	return preg_match( '/^#([A-Fa-f0-9]{3}){1,2}$/', (string) $color ) ? $color : null;
+}
+
 require __DIR__ . '/../includes/class-perysee-tag.php';
+require __DIR__ . '/../includes/class-perysee-consent.php';
 require __DIR__ . '/../includes/class-perysee-queue.php';
 require __DIR__ . '/../includes/class-perysee-woocommerce.php';

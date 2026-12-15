@@ -29,3 +29,16 @@ if ( ! function_exists( 'perysee_track' ) ) {
 		return Perysee_Queue::add( $name, $args );
 	}
 }
+
+if ( ! function_exists( 'perysee_consent_link' ) ) {
+	/**
+	 * A link that opens the consent banner again, for the footer or the privacy page of a theme. The shortcode
+	 * [perysee_consent_link label="…"] writes the same link; any element with data-perysee-consent-open works too.
+	 *
+	 * @param string $label Text of the link; "Manage my consent" by default.
+	 * @return string Escaped HTML.
+	 */
+	function perysee_consent_link( $label = '' ) {
+		return Perysee_Consent::link( $label );
+	}
+}
