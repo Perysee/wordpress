@@ -4,11 +4,11 @@ Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Privacy-friendly analytics with Perysee: the tracker, 404 pages, excluded roles and WooCommerce sales.
+Privacy-friendly analytics with Perysee: the tracker, a consent banner, a dashboard widget and WooCommerce sales.
 
 == Description ==
 
@@ -20,6 +20,37 @@ plugin reads the settings of the site from Perysee and adds the tracker to every
 * `perysee_track()` sends a custom event from PHP.
 * WooCommerce: purchases with their amount, products added to the cart and checkouts started. No customer data
   leaves the shop: an order is sent as an unguessable code.
+* A consent banner, for sites that wait for consent in Perysee: texts, position and colours in the settings, your own
+  CSS, or your own template in the theme. Visitors change their choice through the `[perysee_consent_link]` shortcode.
+* Or follow another consent tool through the WP Consent API (statistics category).
+* A dashboard widget with the visits of today and of the last 7 days, with a read token of the site.
+* In English and French.
+
+== Frequently Asked Questions ==
+
+= How do I change the look of the consent banner? =
+
+Settings > Perysee sets the texts, the position (bar or box), the button and background colours and the corners.
+The "Custom CSS" field takes any CSS: the banner uses the classes `.perysee-consent`, `.perysee-consent__title`,
+`__text`, `__actions` and `__button`, and CSS variables such as `--perysee-consent-accent`,
+`--perysee-consent-width` or `--perysee-consent-font`, listed in `assets/consent.css`.
+
+= Can I write my own banner? =
+
+Copy `templates/consent-banner.php` of the plugin to `perysee/consent-banner.php` in your theme and change it freely.
+Keep the `data-perysee-consent="granted"` and `data-perysee-consent="denied"` attributes on the buttons. The
+`perysee_consent_template`, `perysee_consent_texts` and `perysee_consent_enabled` filters, the
+`window.peryseeConsent` object and the `perysee:consent` event cover the rest.
+
+= How do visitors change their choice? =
+
+Add the `[perysee_consent_link]` shortcode to the footer or the privacy page, call `perysee_consent_link()` in the
+theme, or give any element the `data-perysee-consent-open` attribute.
+
+= I already use a consent tool. =
+
+Choose "Another consent tool, through the WP Consent API" if it supports that API, or "I handle it myself" and call
+`window.lueur.push(['consent', true])` once the visitor agrees.
 
 == External services ==
 
@@ -28,7 +59,20 @@ the site from it (and report the version of the plugin and whether WooCommerce i
 tracker, which sends anonymous statistics to it. Perysee is self-hosted or provided by your analytics provider; its
 privacy policy is theirs.
 
+The consent banner keeps the choice of the visitor in a `perysee_consent` cookie of the site, for 6 months; nothing is
+sent before the visitor agrees, when the site waits for consent.
+
+With an API token, the dashboard widget reads the visits of the site from the API of the same instance, from the
+server of WordPress, at most every 15 minutes. The token is sent only to that instance.
+
 == Changelog ==
+
+= 0.2.0 =
+* A consent banner, customisable through the settings, your own CSS or a template in the theme.
+* WP Consent API: follow another consent tool, and tell it the choice made in the banner.
+* A dashboard widget with the visits of today and of the last 7 days.
+* French translation.
+* Deleting the plugin removes its settings and its data, on every site of a network.
 
 = 0.1.1 =
 * The tracker and the events are added with wp_enqueue_script() and wp_add_inline_script().
