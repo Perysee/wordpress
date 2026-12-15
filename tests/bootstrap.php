@@ -63,5 +63,6 @@ function sanitize_hex_color( $color ) {
 
 require __DIR__ . '/../includes/class-perysee-tag.php';
 require __DIR__ . '/../includes/class-perysee-consent.php';
+require __DIR__ . '/../includes/class-perysee-dashboard.php';
 require __DIR__ . '/../includes/class-perysee-queue.php';
 require __DIR__ . '/../includes/class-perysee-woocommerce.php';

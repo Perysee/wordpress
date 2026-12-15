@@ -63,13 +63,40 @@ final class Perysee_Settings {
 		if ( isset( $input['instance_url'] ) && '' !== trim( (string) $input['instance_url'] ) && '' === $clean['instance_url'] ) {
 			add_settings_error( self::OPTION, 'instance_url', __( 'The address of Perysee must start with https://.', 'perysee' ) );
 		}
+		self::save_token( $input );
 		// What the instance returned belongs to the previous address or site.
 		$before = self::all();
 		if ( $before['instance_url'] !== $clean['instance_url'] || $before['site_id'] !== $clean['site_id'] ) {
 			Perysee_Connection::forget();
+			Perysee_Dashboard::forget();
 		}
 
 		return $clean;
+	}
+
+	/**
+	 * The API token goes to its own option, never into the settings: it is not loaded on every page and never
+	 * printed back. An empty field keeps it; removing it is an explicit choice.
+	 */
+	private static function save_token( array $input ) {
+		if ( ! empty( $input['clear_api_token'] ) ) {
+			delete_option( Perysee_Dashboard::TOKEN_OPTION );
+			Perysee_Dashboard::forget();
+
+			return;
+		}
+		$typed = isset( $input['api_token'] ) ? trim( (string) $input['api_token'] ) : '';
+		if ( '' === $typed ) {
+			return;
+		}
+		$token = Perysee_Dashboard::clean_token( $typed );
+		if ( '' === $token ) {
+			add_settings_error( self::OPTION, 'api_token', __( 'This does not look like a Perysee API token: copy it again from Perysee (API access).', 'perysee' ) );
+
+			return;
+		}
+		update_option( Perysee_Dashboard::TOKEN_OPTION, $token, false );
+		Perysee_Dashboard::forget();
 	}
 
 	/** The address of the instance without path, query nor trailing slash; https unless the host is local. */
@@ -131,6 +158,16 @@ final class Perysee_Settings {
 							<?php endforeach; ?>
 							<p class="description"><?php esc_html_e( 'Signed-in people with these roles get no tracker: their visits are not counted.', 'perysee' ); ?></p>
 						</fieldset></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="perysee-api-token"><?php esc_html_e( 'Dashboard widget', 'perysee' ); ?></label></th>
+						<td>
+							<input id="perysee-api-token" class="regular-text code" type="password" autocomplete="new-password" name="<?php echo esc_attr( self::OPTION ); ?>[api_token]" value="" placeholder="<?php echo esc_attr( '' !== Perysee_Dashboard::token() ? __( 'Token saved: leave empty to keep it', 'perysee' ) : '' ); ?>">
+							<?php if ( '' !== Perysee_Dashboard::token() ) : ?>
+								<br><label><input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[clear_api_token]" value="1"> <?php esc_html_e( 'Remove the token', 'perysee' ); ?></label>
+							<?php endif; ?>
+							<p class="description"><?php esc_html_e( 'Optional. A token of this site with the Overview scope, created in Perysee under API access, shows the visits of today and of the last 7 days on the dashboard of WordPress. It stays on this server.', 'perysee' ); ?></p>
+						</td>
 					</tr>
 					<?php self::consent_rows( $settings, $connection ); ?>
 					<?php if ( $woocommerce ) : ?>

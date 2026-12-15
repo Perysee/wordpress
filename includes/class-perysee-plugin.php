@@ -29,6 +29,7 @@ final class Perysee_Plugin {
 		add_action( 'before_woocommerce_init', array( __CLASS__, 'declare_woocommerce' ) );
 		add_action( 'plugins_loaded', array( 'Perysee_WooCommerce', 'boot' ) );
 		Perysee_Consent::boot();
+		Perysee_Dashboard::boot();
 	}
 
 	public static function menu() {
