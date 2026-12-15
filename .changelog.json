@@ -1,0 +1,6 @@
+{
+  "mode": "unreleased",
+  "files": ["CHANGELOG.md"],
+  "base": "origin/main",
+  "exempt": ["tests/**", ".github/**", "bin/**", "*.md", "compose.yaml", "phpunit.xml.dist", "composer.lock", ".changelog.json"]
+}

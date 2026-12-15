@@ -36,6 +36,10 @@ jobs:
           sha256sum perysee.zip > SHA256SUMS
       - name: Publish the release
         run: |
+          # The notes are the section of CHANGELOG.md, which readme.txt (shown by WordPress) must carry too.
+          grep -qx "= ${TAG#v} =" readme.txt || { echo "readme.txt has no '= ${TAG#v} =' in its changelog."; exit 1; }
+          node scripts/changelog.mjs extract "${TAG#v}" > "$RUNNER_TEMP/notes.md"
+          printf '\nInstall perysee.zip from Plugins > Add New > Upload Plugin. Check it against SHA256SUMS.\n' >> "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" --title "Perysee for WordPress ${TAG#v}" --verify-tag \
-            --notes "Install perysee.zip from Plugins > Add New > Upload Plugin. Check it against SHA256SUMS." \
+            --notes-file "$RUNNER_TEMP/notes.md" \
             perysee.zip SHA256SUMS
