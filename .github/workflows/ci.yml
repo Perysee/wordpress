@@ -49,3 +49,5 @@ jobs:
       - run: unzip -l perysee.zip | grep -q ' perysee/perysee.php'
       - run: unzip -l perysee.zip | grep -q ' perysee/assets/consent.js'
       - run: unzip -l perysee.zip | grep -q ' perysee/templates/consent-banner.php'
+      - run: unzip -l perysee.zip | grep -q ' perysee/languages/perysee-fr_FR.mo'
+      - run: unzip -l perysee.zip | grep -q ' perysee/uninstall.php'

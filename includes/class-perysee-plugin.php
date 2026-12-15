@@ -14,6 +14,7 @@ final class Perysee_Plugin {
 	const TRACKER = 'perysee-tracker';
 
 	public static function boot() {
+		add_action( 'init', array( __CLASS__, 'load_translations' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_action( 'admin_post_perysee_check', array( 'Perysee_Connection', 'check' ) );
@@ -30,6 +31,11 @@ final class Perysee_Plugin {
 		add_action( 'plugins_loaded', array( 'Perysee_WooCommerce', 'boot' ) );
 		Perysee_Consent::boot();
 		Perysee_Dashboard::boot();
+	}
+
+	/** The translations shipped with the plugin (French); those of translate.wordpress.org win when installed. */
+	public static function load_translations() {
+		load_plugin_textdomain( 'perysee', false, dirname( plugin_basename( PERYSEE_FILE ) ) . '/languages' );
 	}
 
 	public static function menu() {
