@@ -15,7 +15,6 @@ final class Perysee_Plugin {
 
 	public static function boot() {
 		add_action( 'init', array( __CLASS__, 'load_translations' ) );
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_action( 'admin_post_perysee_check', array( 'Perysee_Connection', 'check' ) );
 		add_action( Perysee_Connection::CRON, array( 'Perysee_Connection', 'refresh' ) );
@@ -31,15 +30,15 @@ final class Perysee_Plugin {
 		add_action( 'plugins_loaded', array( 'Perysee_WooCommerce', 'boot' ) );
 		Perysee_Consent::boot();
 		Perysee_Dashboard::boot();
+		Perysee_Admin::boot();
+		Perysee_Connect::boot();
+		Perysee_Check::boot();
+		Perysee_Paths::boot();
 	}
 
 	/** The translations shipped with the plugin (French); those of translate.wordpress.org win when installed. */
 	public static function load_translations() {
 		load_plugin_textdomain( 'perysee', false, dirname( plugin_basename( PERYSEE_FILE ) ) . '/languages' );
-	}
-
-	public static function menu() {
-		add_options_page( 'Perysee', 'Perysee', 'manage_options', 'perysee', array( 'Perysee_Settings', 'page' ) );
 	}
 
 	public static function register_setting() {
@@ -99,7 +98,15 @@ final class Perysee_Plugin {
 		}
 		$tracker = self::tracker();
 
-		return null === $tracker ? $tag : Perysee_Tag::with_attributes( $tag, $tracker['attributes'] );
+		if ( null === $tracker ) {
+			return $tag;
+		}
+		$path = Perysee_Paths::current();
+		if ( '' !== $path ) {
+			$tracker['attributes']['data-path'] = $path;
+		}
+
+		return Perysee_Tag::with_attributes( $tag, $tracker['attributes'] );
 	}
 
 	public static function footer() {
@@ -122,7 +129,7 @@ final class Perysee_Plugin {
 	}
 
 	public static function links( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=perysee' ) ) . '">' . esc_html__( 'Settings', 'perysee' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=perysee-settings' ) ) . '">' . esc_html__( 'Settings', 'perysee' ) . '</a>' );
 
 		return $links;
 	}

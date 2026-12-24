@@ -5,6 +5,24 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+> One-click connection, a dashboard in WordPress and settings that are easy to manage.
+
+### Added
+
+- Connect in one click: give the address of Perysee, agree there, and the site is set up (Perysee 0.29 or later).
+- A Perysee menu with a dashboard: visits with the previous period, top pages, sources, countries, devices, pages not found and WooCommerce sales.
+- “Check my pages” tells for each kind of page whether it is measured, and why not.
+- The views of the page on screen in the admin bar.
+
+### Changed
+
+- The settings are in tabs, with switches and a live preview of the consent banner.
+
+### Fixed
+
+- Sites with plain or numeric permalinks count each page apart.
+- Cache and optimisation plugins no longer delay or merge the tracker.
+
 ## [0.2.0] - 2026-12-15
 
 > A consent banner, the WP Consent API and the visits on the dashboard.

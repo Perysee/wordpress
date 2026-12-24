@@ -82,7 +82,7 @@ final class Perysee_Connection {
 		}
 		check_admin_referer( 'perysee_check' );
 		$status = self::refresh();
-		wp_safe_redirect( add_query_arg( 'perysee-check', $status, admin_url( 'options-general.php?page=perysee' ) ) );
+		wp_safe_redirect( add_query_arg( 'perysee-check', $status, admin_url( 'admin.php?page=perysee-settings' ) ) );
 		exit;
 	}
 }

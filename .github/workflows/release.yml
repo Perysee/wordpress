@@ -18,6 +18,8 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -43,3 +45,19 @@ jobs:
           gh release create "$TAG" --title "Perysee for WordPress ${TAG#v}" --verify-tag \
             --notes-file "$RUNNER_TEMP/notes.md" \
             perysee.zip SHA256SUMS
+
+      # Also published on wordpress.org once the plugin is accepted there: add the secrets SVN_USERNAME and
+      # SVN_PASSWORD of the plugin's committer. Without them this does nothing. The icons, banners and screenshots of
+      # the plugin page go in .wordpress-org/.
+      - name: Unpack what the release ships
+        if: env.SVN_USERNAME != ''
+        run: unzip -q perysee.zip -d "$RUNNER_TEMP/dist"
+      - name: The version wordpress.org tags, without the v
+        if: env.SVN_USERNAME != ''
+        run: echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Publish on wordpress.org
+        if: env.SVN_USERNAME != ''
+        uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
+        env:
+          SLUG: perysee
+          BUILD_DIR: ${{ runner.temp }}/dist/perysee

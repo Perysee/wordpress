@@ -62,7 +62,9 @@ privacy policy is theirs.
 The consent banner keeps the choice of the visitor in a `perysee_consent` cookie of the site, for 6 months; nothing is
 sent before the visitor agrees, when the site waits for consent.
 
-With an API token, the dashboard widget reads the visits of the site from the API of the same instance, from the
+When you press Connect, your browser opens that instance to ask for your agreement, with the address of this
+administration; this server then receives the site identifier and a read-only token from it. With that token, the
+dashboard, the widget and the admin bar read the figures of the site from the API of the same instance, from the
 server of WordPress, at most every 15 minutes. The token is sent only to that instance.
 
 == Changelog ==
