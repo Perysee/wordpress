@@ -5,6 +5,8 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 > One-click connection, a dashboard in WordPress and settings that are easy to manage.
 
 ### Added

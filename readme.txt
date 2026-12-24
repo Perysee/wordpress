@@ -4,7 +4,7 @@ Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,15 @@ dashboard, the widget and the admin bar read the figures of the site from the AP
 server of WordPress, at most every 15 minutes. The token is sent only to that instance.
 
 == Changelog ==
+
+= 0.3.0 =
+* Connect in one click: give the address of Perysee, agree there, and the site is set up (Perysee 0.29 or later).
+* A Perysee menu with a dashboard: visits with the previous period, top pages, sources, countries, devices, pages not found and WooCommerce sales.
+* "Check my pages" tells for each kind of page whether it is measured, and why not.
+* The views of the page on screen in the admin bar.
+* The settings are in tabs, with switches and a live preview of the consent banner.
+* Sites with plain or numeric permalinks count each page apart.
+* Cache and optimisation plugins no longer delay or merge the tracker.
 
 = 0.2.0 =
 * A consent banner, customisable through the settings, your own CSS or a template in the theme.
