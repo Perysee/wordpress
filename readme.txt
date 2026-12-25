@@ -67,6 +67,9 @@ administration; this server then receives the site identifier and a read-only to
 dashboard, the widget and the admin bar read the figures of the site from the API of the same instance, from the
 server of WordPress, at most every 15 minutes. The token is sent only to that instance.
 
+Once connected, the plugin also counts the pages fetched by the robots of AI services and sends these counts (robot
+name, page path, number) to the same instance once an hour. Nothing about your visitors is in them.
+
 == Changelog ==
 
 = 0.3.0 =

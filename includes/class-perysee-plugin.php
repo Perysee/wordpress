@@ -34,6 +34,7 @@ final class Perysee_Plugin {
 		Perysee_Connect::boot();
 		Perysee_Check::boot();
 		Perysee_Paths::boot();
+		Perysee_Crawlers::boot();
 	}
 
 	/** The translations shipped with the plugin (French); those of translate.wordpress.org win when installed. */
@@ -142,6 +143,7 @@ final class Perysee_Plugin {
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( Perysee_Connection::CRON );
+		wp_clear_scheduled_hook( Perysee_Crawlers::CRON );
 	}
 
 	/** The plugin keeps no order data: compatible with WooCommerce's order tables (HPOS). */
