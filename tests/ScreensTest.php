@@ -47,7 +47,13 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( array( 'from' => '2026-12-18', 'to' => '2026-12-24' ), Perysee_Stats::range( 7, '2026-12-24' ) );
 		$this->assertSame( 50, Perysee_Stats::change( 30, 20 ) );
 		$this->assertNull( Perysee_Stats::change( 30, 0 ) );
-		$this->assertSame( 'M0 90 V90 H50 V0 H100', Perysee_Stats::steps( array( 5, 10 ), 100, 180, 10 ) );
+		// Flat over the half days at the edges, and never above what was measured in between.
+		$curve = Perysee_Stats::curve( array( 5, 10 ), 100, 180, 10 );
+		$this->assertStringStartsWith( 'M0 90 C', $curve );
+		$this->assertStringEndsWith( ' 100 0', $curve );
+		preg_match_all( '/-?[0-9.]+ (-?[0-9.]+)/', $curve, $found );
+		$this->assertGreaterThanOrEqual( 0, min( $found[1] ) );
+		$this->assertLessThanOrEqual( 90, max( $found[1] ) );
 		$this->assertSame( array( 10, 500, 1000 ), array( Perysee_Stats::ceiling( 0 ), Perysee_Stats::ceiling( 420 ), Perysee_Stats::ceiling( 612 ) ) );
 		$report = array( 'keys' => array( array( 'key' => 'path', 'values' => array( array( 'value' => '/old', 'count' => 3 ), array( 'value' => '(other)', 'count' => 9 ) ) ) ) );
 		$this->assertSame( array( array( 'value' => '/old', 'count' => 3 ) ), Perysee_Stats::property( $report, 'path' ) );

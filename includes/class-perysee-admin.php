@@ -227,7 +227,7 @@ final class Perysee_Admin {
 
 			return;
 		}
-		$path = Perysee_Stats::steps( $now, 1000, 180, $max );
+		$path = Perysee_Stats::curve( $now, 1000, 180, $max );
 		$days_data = array_map(
 			function ( $point ) {
 				return array( 'd' => date_i18n( get_option( 'date_format' ), strtotime( $point['date'] ) ), 'v' => number_format_i18n( (int) $point['pageviews'] ) );
@@ -240,7 +240,7 @@ final class Perysee_Admin {
 		}
 		echo '<svg viewBox="0 0 1000 180" preserveAspectRatio="none" role="img" aria-label="' . esc_attr__( 'Pageviews per day', 'perysee' ) . '">';
 		if ( $then ) {
-			echo '<path class="pz-then" d="' . esc_attr( Perysee_Stats::steps( $then, 1000, 180, $max ) ) . '"/>';
+			echo '<path class="pz-then" d="' . esc_attr( Perysee_Stats::curve( $then, 1000, 180, $max ) ) . '"/>';
 		}
 		echo '<path class="pz-area" d="' . esc_attr( $path . ' V180 H0Z' ) . '"/><path class="pz-line" d="' . esc_attr( $path ) . '"/></svg><div class="pz-tip" hidden></div></div>';
 		printf( '<div class="pz-x"><span>%s</span><span>%s</span></div></div>', esc_html( date_i18n( get_option( 'date_format' ), strtotime( $range['from'] ) ) ), esc_html( date_i18n( get_option( 'date_format' ), strtotime( $range['to'] ) ) ) );

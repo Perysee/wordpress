@@ -13,11 +13,12 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 /** Removes the data of the plugin on the current site. */
 function perysee_uninstall_site() {
-	foreach ( array( 'perysee_settings', 'perysee_integration', 'perysee_api_token', 'perysee_page_check', 'perysee_stats_version' ) as $option ) {
+	foreach ( array( 'perysee_settings', 'perysee_integration', 'perysee_api_token', 'perysee_page_check', 'perysee_stats_version', 'perysee_crawl_key', 'perysee_crawls' ) as $option ) {
 		delete_option( $option );
 	}
 	delete_transient( 'perysee_dashboard' );
 	wp_clear_scheduled_hook( 'perysee_refresh' );
+	wp_clear_scheduled_hook( 'perysee_crawls_send' );
 }
 
 if ( is_multisite() ) {

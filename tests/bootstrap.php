@@ -70,3 +70,4 @@ require __DIR__ . '/../includes/class-perysee-stats.php';
 require __DIR__ . '/../includes/class-perysee-paths.php';
 require __DIR__ . '/../includes/class-perysee-check.php';
 require __DIR__ . '/../includes/class-perysee-connect.php';
+require __DIR__ . '/../includes/class-perysee-crawlers.php';

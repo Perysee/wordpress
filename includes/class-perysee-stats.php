@@ -60,22 +60,57 @@ final class Perysee_Stats {
 	}
 
 	/**
-	 * The path of a staircase: one step per value, over a box of $width by $height whose top is $max.
+	 * A smooth line through the middle of each value, over a box of $width by $height whose top is $max. The curve is
+	 * monotone (Fritsch-Carlson), as in Perysee: it never dips below zero nor rises above a value that was measured.
 	 *
 	 * @param array<int|float> $values
 	 */
-	public static function steps( array $values, $width, $height, $max ) {
+	public static function curve( array $values, $width, $height, $max ) {
 		if ( ! $values ) {
 			return '';
 		}
 		$values = array_values( $values );
-		$dx     = $width / count( $values );
+		$count  = count( $values );
+		$dx     = $width / $count;
 		$y      = function ( $value ) use ( $height, $max ) {
-			return round( $height - ( $max > 0 ? min( 1, $value / $max ) : 0 ) * $height, 1 );
+			return $height - ( $max > 0 ? min( 1, $value / $max ) : 0 ) * $height;
 		};
-		$path = 'M0 ' . $y( $values[0] );
+		$points = array( array( 0, $y( $values[0] ) ) );
 		foreach ( $values as $i => $value ) {
-			$path .= ' V' . $y( $value ) . ' H' . round( ( $i + 1 ) * $dx, 1 );
+			$points[] = array( ( $i + 0.5 ) * $dx, $y( $value ) );
+		}
+		$points[] = array( $width, $y( $values[ $count - 1 ] ) );
+		$last     = count( $points ) - 1;
+		$slopes   = array();
+		for ( $i = 0; $i < $last; $i++ ) {
+			$slopes[] = ( $points[ $i + 1 ][1] - $points[ $i ][1] ) / ( $points[ $i + 1 ][0] - $points[ $i ][0] );
+		}
+		$tangents = array( $slopes[0] );
+		for ( $i = 1; $i < $last; $i++ ) {
+			$tangents[] = $slopes[ $i - 1 ] * $slopes[ $i ] <= 0 ? 0 : ( $slopes[ $i - 1 ] + $slopes[ $i ] ) / 2;
+		}
+		$tangents[] = $slopes[ $last - 1 ];
+		foreach ( $slopes as $i => $slope ) {
+			if ( 0 == $slope ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- an integer or a float zero.
+				$tangents[ $i ]     = 0;
+				$tangents[ $i + 1 ] = 0;
+				continue;
+			}
+			$length = hypot( $tangents[ $i ] / $slope, $tangents[ $i + 1 ] / $slope );
+			if ( $length > 3 ) {
+				$tangents[ $i ]     *= 3 / $length;
+				$tangents[ $i + 1 ] *= 3 / $length;
+			}
+		}
+		$n    = function ( $number ) {
+			return round( $number, 1 ) + 0;
+		};
+		$path = 'M' . $n( $points[0][0] ) . ' ' . $n( $points[0][1] );
+		for ( $i = 0; $i < $last; $i++ ) {
+			list( $ax, $ay ) = $points[ $i ];
+			list( $bx, $by ) = $points[ $i + 1 ];
+			$third           = ( $bx - $ax ) / 3;
+			$path           .= ' C' . $n( $ax + $third ) . ' ' . $n( $ay + $tangents[ $i ] * $third ) . ' ' . $n( $bx - $third ) . ' ' . $n( $by - $tangents[ $i + 1 ] * $third ) . ' ' . $n( $bx ) . ' ' . $n( $by );
 		}
 
 		return $path;

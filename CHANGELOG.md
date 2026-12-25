@@ -5,6 +5,16 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+> See which AI robots read your pages, on smoother charts.
+
+### Added
+
+- The robots of AI services (GPTBot, ClaudeBot, PerplexityBot and others) are counted on the server and shown in the AI crawlers report of Perysee. Connect the site again to turn it on.
+
+### Changed
+
+- The dashboard chart is a smooth curve, as in Perysee.
+
 ## [0.3.0] - 2026-12-24
 
 > One-click connection, a dashboard in WordPress and settings that are easy to manage.

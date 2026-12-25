@@ -52,7 +52,13 @@ final class Perysee_Connect {
 			return null;
 		}
 
-		return array( 'site_id' => $site, 'token' => Perysee_Dashboard::clean_token( $answer['token'] ) );
+		$grant = array( 'site_id' => $site, 'token' => Perysee_Dashboard::clean_token( $answer['token'] ) );
+		// Absent from a Perysee older than the AI crawlers report.
+		if ( isset( $answer['crawl_key'] ) && preg_match( '/^pck_[A-Za-z0-9_-]{43}$/', (string) $answer['crawl_key'] ) ) {
+			$grant['crawl_key'] = $answer['crawl_key'];
+		}
+
+		return $grant;
 	}
 
 	private static function page( array $query = array() ) {
@@ -122,6 +128,10 @@ final class Perysee_Connect {
 		remove_all_filters( 'sanitize_option_' . Perysee_Settings::OPTION );
 		update_option( Perysee_Settings::OPTION, $settings );
 		update_option( Perysee_Dashboard::TOKEN_OPTION, $grant['token'], false );
+		Perysee_Crawlers::forget();
+		if ( isset( $grant['crawl_key'] ) ) {
+			update_option( Perysee_Crawlers::KEY, $grant['crawl_key'], false );
+		}
 		Perysee_Connection::forget();
 		Perysee_Stats::forget();
 		$status = Perysee_Connection::refresh();
@@ -132,6 +142,7 @@ final class Perysee_Connect {
 	public static function disconnect() {
 		self::guard( 'perysee_disconnect' );
 		delete_option( Perysee_Dashboard::TOKEN_OPTION );
+		Perysee_Crawlers::forget();
 		Perysee_Connection::forget();
 		Perysee_Stats::forget();
 		wp_safe_redirect( self::page() );
