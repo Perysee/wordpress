@@ -3,7 +3,7 @@
  * Plugin Name:       Perysee
  * Plugin URI:        https://perysee.com
  * Description:       Privacy-friendly analytics with Perysee: the tracker on every page, 404 pages, excluded roles, and WooCommerce sales.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Perysee
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PERYSEE_VERSION', '0.3.0' );
+define( 'PERYSEE_VERSION', '0.4.0' );
 define( 'PERYSEE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-perysee-tag.php';

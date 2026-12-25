@@ -5,6 +5,8 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
 > See which AI robots read your pages, on smoother charts.
 
 ### Added

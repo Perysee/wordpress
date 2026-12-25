@@ -4,7 +4,7 @@ Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ Once connected, the plugin also counts the pages fetched by the robots of AI ser
 name, page path, number) to the same instance once an hour. Nothing about your visitors is in them.
 
 == Changelog ==
+
+= 0.4.0 =
+* The robots of AI services (GPTBot, ClaudeBot, PerplexityBot and others) are counted on the server and shown in the AI crawlers report of Perysee (Perysee 0.32 or later). Connect the site again to turn it on.
+* The dashboard chart is a smooth curve, as in Perysee.
 
 = 0.3.0 =
 * Connect in one click: give the address of Perysee, agree there, and the site is set up (Perysee 0.29 or later).
