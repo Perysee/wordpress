@@ -5,6 +5,8 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
 > Fixes asked by the WordPress.org plugin review.
 
 ### Changed
