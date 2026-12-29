@@ -1,10 +1,10 @@
 === Perysee ===
-Contributors: perysee
+Contributors: matteorbdr
 Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ plugin reads the settings of the site from Perysee and adds the tracker to every
   CSS, or your own template in the theme. Visitors change their choice through the `[perysee_consent_link]` shortcode.
 * Or follow another consent tool through the WP Consent API (statistics category).
 * A dashboard widget with the visits of today and of the last 7 days, with a read token of the site.
-* In English and French.
+* In English; other languages come from translate.wordpress.org.
 
 == Frequently Asked Questions ==
 
@@ -71,6 +71,11 @@ Once connected, the plugin also counts the pages fetched by the robots of AI ser
 name, page path, number) to the same instance once an hour. Nothing about your visitors is in them.
 
 == Changelog ==
+
+= 0.4.1 =
+* The Perysee menu sits lower in the WordPress administration.
+* Translations are no longer shipped with the plugin: they come from translate.wordpress.org, so the screens stay in English until a translation is published there.
+* What the Perysee instance answers is sanitized before being stored.
 
 = 0.4.0 =
 * The robots of AI services (GPTBot, ClaudeBot, PerplexityBot and others) are counted on the server and shown in the AI crawlers report of Perysee (Perysee 0.32 or later). Connect the site again to turn it on.

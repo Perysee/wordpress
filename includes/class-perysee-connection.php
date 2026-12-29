@@ -60,19 +60,34 @@ final class Perysee_Connection {
 		if ( 200 !== $code || ! is_array( $data ) || empty( $data['script'] ) || ! is_array( $data['attributes'] ?? null ) ) {
 			return 200 === $code ? 'invalid' : 'unreachable';
 		}
-		$integration = array(
-			'script'     => (string) $data['script'],
-			'attributes' => array_filter( $data['attributes'], 'is_scalar' ),
-			'currency'   => isset( $data['currency'] ) && is_string( $data['currency'] ) ? strtoupper( substr( $data['currency'], 0, 3 ) ) : null,
-			'mode'       => isset( $data['mode'] ) && is_string( $data['mode'] ) ? $data['mode'] : null,
-			'checked_at' => time(),
-		);
+		$integration = self::integration( $data );
 		if ( null === Perysee_Tag::tracker( $integration, $settings['instance_url'] ) ) {
 			return 'invalid';
 		}
 		update_option( self::OPTION, $integration, true );
 
 		return 'ok';
+	}
+
+	/** What is kept of the answer of the instance, every value sanitized before it is stored. */
+	public static function integration( array $data ) {
+		$attributes = array();
+		foreach ( isset( $data['attributes'] ) && is_array( $data['attributes'] ) ? $data['attributes'] : array() as $name => $value ) {
+			if ( ! preg_match( '/^data-[a-z][a-z-]{0,40}$/', (string) $name ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$value               = (string) $value;
+			$attributes[ $name ] = preg_match( '#^(https?://|/)#i', $value ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+		}
+		$currency = isset( $data['currency'] ) && is_string( $data['currency'] ) ? strtoupper( $data['currency'] ) : '';
+
+		return array(
+			'script'     => isset( $data['script'] ) && is_string( $data['script'] ) ? esc_url_raw( $data['script'] ) : '',
+			'attributes' => $attributes,
+			'currency'   => preg_match( '/^[A-Z]{3}$/', $currency ) ? $currency : null,
+			'mode'       => isset( $data['mode'] ) && is_string( $data['mode'] ) ? sanitize_key( $data['mode'] ) : null,
+			'checked_at' => time(),
+		);
 	}
 
 	/** The "Check the connection" button. */

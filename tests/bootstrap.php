@@ -50,11 +50,23 @@ function apply_filters( $hook, $value ) {
 }
 
 function sanitize_text_field( $text ) {
-	return trim( preg_replace( '/\s+/', ' ', strip_tags( (string) $text ) ) );
+	$text = preg_replace( '#<(script|style)[^>]*?>.*?</\\1>#si', '', (string) $text );
+
+	return trim( preg_replace( '/\s+/', ' ', strip_tags( $text ) ) );
 }
 
 function sanitize_textarea_field( $text ) {
 	return trim( strip_tags( (string) $text ) );
+}
+
+function sanitize_key( $key ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+}
+
+function esc_url_raw( $url ) {
+	$url = str_replace( ' ', '%20', (string) $url );
+
+	return preg_match( '#^(https?://|/)#i', $url ) ? preg_replace( '/[<>"]/', '', $url ) : '';
 }
 
 function sanitize_hex_color( $color ) {
@@ -71,3 +83,4 @@ require __DIR__ . '/../includes/class-perysee-paths.php';
 require __DIR__ . '/../includes/class-perysee-check.php';
 require __DIR__ . '/../includes/class-perysee-connect.php';
 require __DIR__ . '/../includes/class-perysee-crawlers.php';
+require __DIR__ . '/../includes/class-perysee-connection.php';
