@@ -1,5 +1,5 @@
 === Perysee ===
-Contributors: perysee
+Contributors: matteorbdr
 Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
@@ -24,7 +24,7 @@ plugin reads the settings of the site from Perysee and adds the tracker to every
   CSS, or your own template in the theme. Visitors change their choice through the `[perysee_consent_link]` shortcode.
 * Or follow another consent tool through the WP Consent API (statistics category).
 * A dashboard widget with the visits of today and of the last 7 days, with a read token of the site.
-* In English and French.
+* In English; other languages come from translate.wordpress.org.
 
 == Frequently Asked Questions ==
 

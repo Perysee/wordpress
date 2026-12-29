@@ -19,7 +19,7 @@ final class Perysee_Admin {
 	}
 
 	public static function menu() {
-		add_menu_page( 'Perysee', 'Perysee', 'manage_options', 'perysee', array( __CLASS__, 'dashboard' ), self::icon(), 3 );
+		add_menu_page( 'Perysee', 'Perysee', 'manage_options', 'perysee', array( __CLASS__, 'dashboard' ), self::icon() );
 		add_submenu_page( 'perysee', __( 'Dashboard', 'perysee' ), __( 'Dashboard', 'perysee' ), 'manage_options', 'perysee', array( __CLASS__, 'dashboard' ) );
 		add_submenu_page( 'perysee', __( 'Settings', 'perysee' ), __( 'Settings', 'perysee' ), 'manage_options', 'perysee-settings', array( __CLASS__, 'settings' ) );
 		add_submenu_page( 'perysee', __( 'Connection', 'perysee' ), __( 'Connection', 'perysee' ), 'manage_options', 'perysee-connect', array( __CLASS__, 'connect' ) );

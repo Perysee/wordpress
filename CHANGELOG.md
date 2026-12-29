@@ -5,6 +5,17 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+> Fixes asked by the WordPress.org plugin review.
+
+### Changed
+
+- The Perysee menu sits lower in the WordPress administration.
+- Translations are no longer shipped with the plugin: they come from translate.wordpress.org, so the screens stay in English until a translation is published there.
+
+### Security
+
+- What the Perysee instance answers is sanitized before being stored.
+
 ## [0.4.0] - 2026-12-25
 
 > See which AI robots read your pages, on smoother charts.

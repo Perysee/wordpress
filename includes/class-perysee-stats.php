@@ -40,11 +40,31 @@ final class Perysee_Stats {
 		$response = wp_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'headers' => array( 'Accept' => 'application/json', 'Authorization' => 'Bearer ' . $token ) ) );
 		$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 		$body     = 200 === $code ? json_decode( (string) wp_remote_retrieve_body( $response ), true ) : null;
-		$data     = is_array( $body ) && isset( $body['data'] ) && is_array( $body['data'] ) ? $body['data'] : null;
+		$data     = is_array( $body ) && isset( $body['data'] ) && is_array( $body['data'] ) ? self::clean( $body['data'] ) : null;
 		// A failure is asked again sooner than a success.
 		set_transient( $key, array( 'data' => $data ), null === $data ? 2 * MINUTE_IN_SECONDS : 15 * MINUTE_IN_SECONDS );
 
 		return $data;
+	}
+
+	/**
+	 * What may be kept of an answer: numbers as they are, addresses and texts sanitized, anything else dropped.
+	 */
+	public static function clean( array $data ) {
+		$clean = array();
+		foreach ( $data as $key => $value ) {
+			$key = is_int( $key ) ? $key : sanitize_text_field( $key );
+			if ( is_array( $value ) ) {
+				$clean[ $key ] = self::clean( $value );
+			} elseif ( is_string( $value ) ) {
+				// A path keeps its percent-encoded characters, which sanitize_text_field() removes.
+				$clean[ $key ] = 0 === strpos( $value, '/' ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+			} elseif ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || null === $value ) {
+				$clean[ $key ] = $value;
+			}
+		}
+
+		return $clean;
 	}
 
 	/** @return array{from: string, to: string} The last $days days, today included, in the timezone of WordPress. */
