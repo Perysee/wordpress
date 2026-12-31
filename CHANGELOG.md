@@ -5,6 +5,14 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-31
+
+> Code cleanup asked by the WordPress.org checks.
+
+### Security
+
+- The address of the Perysee instance typed to connect is cleaned with the WordPress functions before being read.
+
 ## [0.4.1] - 2026-12-29
 
 > Fixes asked by the WordPress.org plugin review.

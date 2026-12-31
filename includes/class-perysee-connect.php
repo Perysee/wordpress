@@ -75,7 +75,8 @@ final class Perysee_Connect {
 	/** "Connect": keeps the address, a state and a verifier, then goes to the instance. */
 	public static function start() {
 		self::guard( 'perysee_connect' );
-		$typed    = isset( $_POST['instance_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['instance_url'] ) ), array( 'https', 'http' ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard() has just checked the nonce.
+		$typed    = isset( $_POST['instance_url'] ) ? esc_url_raw( sanitize_text_field( wp_unslash( $_POST['instance_url'] ) ), array( 'https', 'http' ) ) : '';
 		$instance = Perysee_Settings::instance_url( $typed );
 		if ( '' === $instance ) {
 			wp_safe_redirect( self::page( array( 'perysee-connect' => 'address' ) ) );

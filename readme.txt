@@ -4,7 +4,7 @@ Tags: analytics, privacy, statistics, woocommerce, gdpr
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,9 @@ Once connected, the plugin also counts the pages fetched by the robots of AI ser
 name, page path, number) to the same instance once an hour. Nothing about your visitors is in them.
 
 == Changelog ==
+
+= 0.4.2 =
+* The address of the Perysee instance typed to connect is cleaned with the WordPress functions before being read.
 
 = 0.4.1 =
 * The Perysee menu sits lower in the WordPress administration.
