@@ -65,6 +65,7 @@ final class Perysee_Check {
 		$results = array();
 		foreach ( self::pages() as $page ) {
 			// Without cookies: what an anonymous visitor is served.
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the filter of WordPress itself for requests to its own site.
 			$response  = wp_remote_get( $page['url'], array( 'timeout' => 10, 'redirection' => 3, 'cookies' => array(), 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
 			$results[] = $page + array( 'state' => is_wp_error( $response ) ? 'unreachable' : self::read( wp_remote_retrieve_response_code( $response ), wp_remote_retrieve_body( $response ), $site ) );
 		}
