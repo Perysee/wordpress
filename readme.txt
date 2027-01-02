@@ -56,8 +56,9 @@ Choose "Another consent tool, through the WP Consent API" if it supports that AP
 
 The plugin connects to the Perysee instance you configure: the settings page and a daily task read the settings of
 the site from it (and report the version of the plugin and whether WooCommerce is active), and the pages load its
-tracker, which sends anonymous statistics to it. Perysee is self-hosted or provided by your analytics provider; its
-privacy policy is theirs.
+tracker, which sends page views and events to it: a path, the referring host and a device category, with no raw IP
+address or User-Agent stored. Perysee is self-hosted or provided by your analytics provider; its privacy policy is
+theirs.
 
 The consent banner keeps the choice of the visitor in a `perysee_consent` cookie of the site, for 6 months; nothing is
 sent before the visitor agrees, when the site waits for consent.
