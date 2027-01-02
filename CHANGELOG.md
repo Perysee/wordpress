@@ -5,6 +5,12 @@ release, the section is also copied to the `== Changelog ==` part of `readme.txt
 
 ## [Unreleased]
 
+> A first-party relay, so that content blockers do not stop the measurement.
+
+### Added
+
+- An optional relay (Settings, Tracking) serves the tracker from your own site and passes its events on to Perysee, at addresses drawn at random; it needs the one-click connection and a Perysee that supports it.
+
 ## [0.4.2] - 2026-12-31
 
 > Code cleanup asked by the WordPress.org checks.
