@@ -31,6 +31,7 @@ require_once __DIR__ . '/includes/class-perysee-stats.php';
 require_once __DIR__ . '/includes/class-perysee-paths.php';
 require_once __DIR__ . '/includes/class-perysee-crawlers.php';
 require_once __DIR__ . '/includes/class-perysee-check.php';
+require_once __DIR__ . '/includes/class-perysee-relay.php';
 require_once __DIR__ . '/includes/class-perysee-connect.php';
 require_once __DIR__ . '/includes/class-perysee-admin.php';
 require_once __DIR__ . '/includes/class-perysee-plugin.php';

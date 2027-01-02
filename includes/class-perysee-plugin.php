@@ -34,6 +34,7 @@ final class Perysee_Plugin {
 		Perysee_Check::boot();
 		Perysee_Paths::boot();
 		Perysee_Crawlers::boot();
+		Perysee_Relay::boot();
 	}
 
 	public static function register_setting() {
@@ -120,7 +121,9 @@ final class Perysee_Plugin {
 	}
 
 	private static function tracker() {
-		return Perysee_Tag::tracker( (array) Perysee_Connection::cached(), (string) Perysee_Settings::get( 'instance_url' ) );
+		$tracker = Perysee_Tag::tracker( (array) Perysee_Connection::cached(), (string) Perysee_Settings::get( 'instance_url' ) );
+
+		return null !== $tracker && Perysee_Relay::active() ? Perysee_Relay::apply( $tracker ) : $tracker;
 	}
 
 	public static function links( $links ) {

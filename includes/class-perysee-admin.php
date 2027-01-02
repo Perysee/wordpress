@@ -353,6 +353,12 @@ final class Perysee_Admin {
 			echo '<p class="pz-warn">' . esc_html__( 'Your role is not counted: your own visits do not appear.', 'perysee' ) . '</p>';
 		}
 		echo '</div></div>';
+		self::option( __( 'First-party relay', 'perysee' ), __( 'Visitors load the tracker from this site and send to it, at addresses of its own, so that content blockers do not stop them. Each send then passes through your server.', 'perysee' ) );
+		self::toggle( $name . '[relay]', '1', $settings['relay'], __( 'Send through this site', 'perysee' ) );
+		if ( $settings['relay'] && ! Perysee_Relay::active() ) {
+			echo '<p class="pz-warn">' . esc_html( '' === Perysee_Relay::key() ? __( 'Not active: connect this site again with the one-click connection.', 'perysee' ) : __( 'Not active: Perysee did not accept the key. Check the connection, update Perysee, or connect this site again.', 'perysee' ) ) . '</p>';
+		}
+		echo '</div></div>';
 		self::option( __( 'Are your pages measured?', 'perysee' ), __( 'The server opens one page of each kind, as a visitor, and looks for the tracker.', 'perysee' ) );
 		$check  = get_option( Perysee_Check::OPTION );
 		$states = array(

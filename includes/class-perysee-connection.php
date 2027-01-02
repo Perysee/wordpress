@@ -17,7 +17,7 @@ final class Perysee_Connection {
 
 	const CRON = 'perysee_refresh';
 
-	/** @return array|null {script, attributes, currency, mode, checked_at}. */
+	/** @return array|null {script, attributes, currency, mode, relay, checked_at}. */
 	public static function cached() {
 		$value = get_option( self::OPTION );
 
@@ -46,7 +46,12 @@ final class Perysee_Connection {
 			}
 		}
 		$url = $settings['instance_url'] . '/api/sites/' . rawurlencode( $settings['site_id'] ) . '/integration?' . http_build_query( $query );
-		$response = wp_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'headers' => array( 'Accept' => 'application/json' ) ) );
+		$headers = array( 'Accept' => 'application/json' );
+		// With the relay turned on, the instance is asked whether it accepts the key this server would show.
+		if ( $settings['relay'] && '' !== Perysee_Relay::key() ) {
+			$headers['Authorization'] = 'Bearer ' . Perysee_Relay::key();
+		}
+		$response = wp_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'headers' => $headers ) );
 		if ( is_wp_error( $response ) ) {
 			return 'unreachable';
 		}
@@ -86,6 +91,7 @@ final class Perysee_Connection {
 			'attributes' => $attributes,
 			'currency'   => preg_match( '/^[A-Z]{3}$/', $currency ) ? $currency : null,
 			'mode'       => isset( $data['mode'] ) && is_string( $data['mode'] ) ? sanitize_key( $data['mode'] ) : null,
+			'relay'      => isset( $data['relay'] ) && true === $data['relay'],
 			'checked_at' => time(),
 		);
 	}

@@ -20,6 +20,7 @@ final class Perysee_Settings {
 		'sales'          => true,
 		'add_to_cart'    => true,
 		'begin_checkout' => true,
+		'relay'          => false,
 	);
 
 	/** @return array The settings, with the defaults for what was never saved. */
@@ -48,7 +49,7 @@ final class Perysee_Settings {
 		$clean['site_id'] = preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $site ) ? $site : '';
 		$roles = array_keys( wp_roles()->get_names() );
 		$clean['excluded_roles'] = array_values( array_intersect( isset( $input['excluded_roles'] ) && is_array( $input['excluded_roles'] ) ? array_map( 'strval', $input['excluded_roles'] ) : array(), $roles ) );
-		foreach ( array( 'sales', 'add_to_cart', 'begin_checkout' ) as $flag ) {
+		foreach ( array( 'sales', 'add_to_cart', 'begin_checkout', 'relay' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] );
 		}
 		$clean = array_merge( $clean, Perysee_Consent::sanitize( $input, current_user_can( 'unfiltered_html' ), $clean ) );

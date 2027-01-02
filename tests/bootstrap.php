@@ -84,3 +84,87 @@ require __DIR__ . '/../includes/class-perysee-check.php';
 require __DIR__ . '/../includes/class-perysee-connect.php';
 require __DIR__ . '/../includes/class-perysee-crawlers.php';
 require __DIR__ . '/../includes/class-perysee-connection.php';
+
+// A memory of options and transients, and the requests the server would make, for the classes that keep or send things.
+$GLOBALS['perysee_options'] = array();
+$GLOBALS['perysee_transients'] = array();
+$GLOBALS['perysee_requests'] = array();
+$GLOBALS['perysee_response'] = null;
+
+function get_option( $name, $default = false ) {
+	return array_key_exists( $name, $GLOBALS['perysee_options'] ) ? $GLOBALS['perysee_options'][ $name ] : $default;
+}
+
+function update_option( $name, $value, $autoload = null ) {
+	$GLOBALS['perysee_options'][ $name ] = $value;
+
+	return true;
+}
+
+function get_transient( $name ) {
+	return array_key_exists( $name, $GLOBALS['perysee_transients'] ) ? $GLOBALS['perysee_transients'][ $name ] : false;
+}
+
+function delete_transient( $name ) {
+	unset( $GLOBALS['perysee_transients'][ $name ] );
+
+	return true;
+}
+
+function set_transient( $name, $value, $seconds = 0 ) {
+	$GLOBALS['perysee_transients'][ $name ] = $value;
+
+	return true;
+}
+
+function rest_url( $path = '' ) {
+	return 'https://www.example.com/wp-json/' . ltrim( $path, '/' );
+}
+
+function perysee_remote( $method, $url, $args ) {
+	$GLOBALS['perysee_requests'][] = array( 'method' => $method, 'url' => $url ) + $args;
+
+	return $GLOBALS['perysee_response'];
+}
+
+function wp_remote_get( $url, $args = array() ) {
+	return perysee_remote( 'GET', $url, $args );
+}
+
+function wp_remote_post( $url, $args = array() ) {
+	return perysee_remote( 'POST', $url, $args );
+}
+
+function is_wp_error( $thing ) {
+	return null === $thing;
+}
+
+function wp_remote_retrieve_response_code( $response ) {
+	return $response['code'];
+}
+
+function wp_remote_retrieve_body( $response ) {
+	return isset( $response['body'] ) ? $response['body'] : '';
+}
+
+function wp_remote_retrieve_header( $response, $name ) {
+	return isset( $response['headers'][ $name ] ) ? $response['headers'][ $name ] : '';
+}
+
+final class WP_REST_Response {
+
+	public $status;
+
+	public $headers = array();
+
+	public function __construct( $data = null, $status = 200 ) {
+		$this->status = $status;
+	}
+
+	public function header( $name, $value ) {
+		$this->headers[ $name ] = $value;
+	}
+}
+
+require __DIR__ . '/../includes/class-perysee-settings.php';
+require __DIR__ . '/../includes/class-perysee-relay.php';

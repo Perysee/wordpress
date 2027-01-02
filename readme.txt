@@ -28,6 +28,14 @@ plugin reads the settings of the site from Perysee and adds the tracker to every
 
 == Frequently Asked Questions ==
 
+= Content blockers stop the tracker. What can I do? =
+
+Turn on Settings > Perysee > Tracking > "Send through this site". Visitors then load the tracker from your site and
+send to it; your server passes the events on to your Perysee, with the address and browser name of the visitor so that
+countries and limits stay right. It needs the one-click connection and a recent Perysee. Each send costs your server one
+request. If a security plugin closes the REST API to visitors, allow it or leave the relay off. Behind a CDN or a load
+balancer, your web server must restore the visitor's address (or use the `perysee_visitor_ip` filter).
+
 = How do I change the look of the consent banner? =
 
 Settings > Perysee sets the texts, the position (bar or box), the button and background colours and the corners.
@@ -69,6 +77,10 @@ server of WordPress, at most every 15 minutes. The token is sent only to that in
 
 Once connected, the plugin also counts the pages fetched by the robots of AI services and sends these counts (robot
 name, page path, number) to the same instance once an hour. Nothing about your visitors is in them.
+
+If you turn on the first-party relay (off by default), your server fetches the tracker from the instance and, each time
+the tracker of a page sends something, passes it on to the same instance with the visitor's IP address and browser
+name, as the browser would have given them by connecting to it directly. The plugin keeps neither.
 
 == Changelog ==
 
